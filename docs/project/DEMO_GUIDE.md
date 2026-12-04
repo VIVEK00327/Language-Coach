@@ -9,7 +9,7 @@ This guide prepares you for a **3-minute live demonstration** before your projec
 - [ ] **Ensure Working Directory:** Open terminal in project root (`Major Project`).
 - [ ] **Activate Environment:** Run `.\.venv\Scripts\Activate.ps1` (Windows) or `source .venv/bin/activate` (Mac/Linux).
 - [ ] **Run Diagnostic Doctor:** Execute `python scripts/check_setup.py` and confirm all items report `[PASS]`.
-- [ ] **Run Test Suite:** Execute `python -m pytest tests` and verify 40/40 tests pass.
+- [ ] **Run Test Suite:** Execute `python -m pytest tests` and verify 50/50 tests pass.
 - [ ] **Check Real ML Settings in `.env`:**
   - `USE_MOCK_ML=0` (or `1` if demonstrating on low-spec hardware without internet).
   - `PHONEME_MODEL_NAME=facebook/wav2vec2-lv-60-espeak-cv-ft`.
@@ -62,7 +62,7 @@ This guide prepares you for a **3-minute live demonstration** before your projec
 ### [2:30 – 3:00] Progress Dashboard & Conclusion
 - **Action:** Click **"Progress"** in the top navigation bar.
 - **Say:**
-  > *"Every attempt is automatically saved to our local SQLite database. The Progress Dashboard tracks total practice attempts, overall average score, most practiced language, and plots an HTML5 canvas trend line. The entire system is built with zero external CDN dependencies, runs on CPU, and is verified by 40 automated unit tests."*
+  > *"Every attempt is automatically saved to our local SQLite database. The Progress Dashboard tracks total practice attempts, overall average score, most practiced language, and plots an HTML5 canvas trend line. The entire system is built with zero external CDN dependencies, runs on CPU, and is verified by 50 automated unit tests."*
 - **Action:** Point to the recent attempts table and score trend chart. Conclude:
   > *"Thank you, Sir/Ma'am. We are happy to take any questions."*
 

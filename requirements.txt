@@ -1,18 +1,20 @@
-# Pinned dependencies for local execution on Windows/Linux CPU
+# Pinned dependencies for local execution on CPU (Windows / macOS / Linux)
+# Tip for Windows/Linux teammates: installing CPU-only PyTorch first avoids downloading multi-GB CUDA drivers:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+
 Flask==3.1.2
 python-dotenv==1.2.4
 numpy==2.2.6
+scipy==1.16.3
 librosa==1.0.1
 soundfile==0.14.0
-pytest==9.2.0
 phonemizer==3.6.0
 sounddevice==0.5.3
+torch==2.15.0
+transformers==5.24.1
+pytest==9.2.0
 
-# System requirements (external):
-# - eSpeak NG installed on host OS and added to PATH (or PHONEMIZER_ESPEAK_LIBRARY set)
-# - Microphone hardware for audio capture
-
-# Optional / Future phases:
-# torch
-# transformers
-# faster-whisper
+# External system requirements:
+# - eSpeak NG installed on host OS and available on PATH (or PHONEMIZER_ESPEAK_LIBRARY set)
+# - Working microphone hardware for live audio recording

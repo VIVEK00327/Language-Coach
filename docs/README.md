@@ -19,7 +19,7 @@ Welcome to the comprehensive documentation directory for **Language Coach: AI-Ba
 ## 2. For Teammates & Developers
 *Step-by-step installation, troubleshooting, design tokens, and daily collaboration routines:*
 
-- **[Setup & Installation Guide](setup/SETUP.md)** — Zero-to-running local guide with Windows PowerShell, macOS, and Linux instructions.
+- **[Setup & Installation Guide](setup/SETUP.md)** — Zero-to-running local guide with automated setup scripts (`scripts/setup.ps1`, `scripts/setup.sh`) plus manual Windows PowerShell, macOS, and Linux instructions.
 - **[Troubleshooting Matrix](setup/TROUBLESHOOTING.md)** — Symptom &rarr; Cause &rarr; Fix table for 14+ common environment and audio issues.
 - **[Team & Contribution Guide](team/TEAM_GUIDE.md)** — Roles R1–R5, onboarding checklist, daily standup format, and Git routine.
 - **[Task Tracker (Single Source of Truth)](TASKS.md)** — Granular task status tables for each role (`DONE`, `DOING`, `TODO`).

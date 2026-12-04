@@ -23,7 +23,7 @@ The project is divided across five specialized engineering roles (R1–R5). Each
 Follow these steps on your very first day:
 
 1. **Complete Local Setup:**
-   Follow [`docs/setup/SETUP.md`](../setup/SETUP.md) from start to finish.
+   Run the one-command installer (`powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` on Windows or `bash scripts/setup.sh` on macOS/Linux), or follow [`docs/setup/SETUP.md`](../setup/SETUP.md) manually.
 2. **Run Environment Doctor:**
    ```powershell
    python scripts\check_setup.py
@@ -33,7 +33,7 @@ Follow these steps on your very first day:
    ```powershell
    python -m pytest tests
    ```
-   Confirm all 40 tests pass.
+   Confirm all 50 tests pass.
 4. **Locate Your Role in `docs/TASKS.md`:**
    Open `docs/TASKS.md`, find your role section (`R1` through `R5`), and locate the first row that is `TODO` where all prerequisites in "Needs" are `DONE`.
 5. **Mark Task as Active:**

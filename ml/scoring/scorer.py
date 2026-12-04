@@ -5,7 +5,10 @@ Features (R3-03, R3-04, R3-05):
 1. Weighted substitution costs: phonetically similar sounds (s/ʃ, p/b, t/d, ɪ/i, and flap ɾ)
    receive partial credit (0.5), costing less than completely dissimilar sounds.
 2. Per-word scores: attributes aligned phonemes to individual words and scores each word 0-100.
-3. Improved feedback: if > 70% of a word's sounds are wrong, generates a single summary line:
+3. Model confidence: attaches acoustic confidence to PhonemeResults; marks low-confidence
+   phonemes (< 0.50) as unsure (unsure=True).
+4. Improved feedback: unsure sounds are omitted from negative error coaching.
+   If > 70% of a word's confident sounds are wrong, generates:
    "'{word}' was not detected."
    Otherwise, produces readable sound-by-sound tips:
    "You said /s/ in 'ship'; the expected sound is /ʃ/."
@@ -16,7 +19,6 @@ from ml.contracts import PhonemeResult, WordResult
 from ml.reference.phoneme_map import normalize_phonemes
 
 # Phonetically similar sound pairs (symmetric).
-# Pairs share place or manner of articulation, or differ only by voicing or vowel closeness.
 _SIMILAR_PAIRS_RAW = [
     # Voicing pairs
     ("p", "b"), ("t", "d"), ("k", "g"),
@@ -38,6 +40,8 @@ _SIMILAR_PAIRS_RAW = [
 
 SIMILAR_PAIRS = {frozenset((a, b)) for a, b in _SIMILAR_PAIRS_RAW}
 
+UNSURE_CONFIDENCE_THRESHOLD = 0.50
+
 
 def get_similarity_weight(expected: Optional[str], spoken: Optional[str]) -> float:
     """Return similarity weight in [0.0, 1.0].
@@ -52,7 +56,6 @@ def get_similarity_weight(expected: Optional[str], spoken: Optional[str]) -> flo
     if expected == spoken:
         return 1.0
 
-    # Strip length markers for fuzzy vowel matching
     e_clean = expected.replace("ː", "").replace(":", "")
     s_clean = spoken.replace("ː", "").replace(":", "")
     if e_clean == s_clean and e_clean:
@@ -67,15 +70,18 @@ def get_similarity_weight(expected: Optional[str], spoken: Optional[str]) -> flo
     return 0.0
 
 
-def score_pronunciation(expected: list, spoken: list) -> Tuple[float, List[PhonemeResult]]:
+def score_pronunciation(
+    expected: list,
+    spoken: list,
+    confidences: Optional[List[float]] = None,
+) -> Tuple[float, List[PhonemeResult]]:
     """Align expected vs spoken phonemes and calculate weighted score (0-100).
 
     Returns (overall_score, list[PhonemeResult]).
     Exact matches get 1.0 credit.
     Phonetically similar sounds get 0.5 credit (costing less penalty).
-    Unrelated substitutions, omissions, and extra sounds get 0.0 credit.
+    Low-confidence sounds (< 0.50) are flagged as unsure=True.
     """
-    # Normalize input sequences so symbol representation is identical
     norm_expected = normalize_phonemes(expected)
     norm_spoken = normalize_phonemes(spoken)
 
@@ -84,26 +90,49 @@ def score_pronunciation(expected: list, spoken: list) -> Tuple[float, List[Phone
 
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
-            for e, s in zip(norm_expected[i1:i2], norm_spoken[j1:j2]):
-                results.append(PhonemeResult(expected=e, spoken=s, correct=True))
+            for idx_e, idx_s in zip(range(i1, i2), range(j1, j2)):
+                e = norm_expected[idx_e]
+                s = norm_spoken[idx_s]
+                conf = confidences[idx_s] if confidences and idx_s < len(confidences) else None
+                unsure = (conf is not None and conf < UNSURE_CONFIDENCE_THRESHOLD)
+                results.append(PhonemeResult(expected=e, spoken=s, correct=True, confidence=conf, unsure=unsure))
         elif tag == "replace":
-            exp, spk = norm_expected[i1:i2], norm_spoken[j1:j2]
-            for k in range(max(len(exp), len(spk))):
-                e = exp[k] if k < len(exp) else None
-                s = spk[k] if k < len(spk) else None
+            len_e = i2 - i1
+            len_s = j2 - j1
+            max_len = max(len_e, len_s)
+            for k in range(max_len):
+                idx_e = i1 + k if k < len_e else None
+                idx_s = j1 + k if k < len_s else None
+                e = norm_expected[idx_e] if idx_e is not None else None
+                s = norm_spoken[idx_s] if idx_s is not None else None
+                conf = confidences[idx_s] if (confidences and idx_s is not None and idx_s < len(confidences)) else None
                 is_correct = (e == s and e is not None)
-                results.append(PhonemeResult(expected=e, spoken=s, correct=is_correct))
+                unsure = (conf is not None and conf < UNSURE_CONFIDENCE_THRESHOLD and not is_correct)
+                results.append(PhonemeResult(expected=e, spoken=s, correct=is_correct, confidence=conf, unsure=unsure))
         elif tag == "delete":
-            for e in norm_expected[i1:i2]:
-                results.append(PhonemeResult(expected=e, spoken=None, correct=False))
+            for idx_e in range(i1, i2):
+                e = norm_expected[idx_e]
+                results.append(PhonemeResult(expected=e, spoken=None, correct=False, confidence=None, unsure=False))
         elif tag == "insert":
-            for s in norm_spoken[j1:j2]:
-                results.append(PhonemeResult(expected=None, spoken=s, correct=False))
+            for idx_s in range(j1, j2):
+                s = norm_spoken[idx_s]
+                conf = confidences[idx_s] if confidences and idx_s < len(confidences) else None
+                unsure = (conf is not None and conf < UNSURE_CONFIDENCE_THRESHOLD)
+                results.append(PhonemeResult(expected=None, spoken=s, correct=False, confidence=conf, unsure=unsure))
 
     if not results:
         return 0.0, results
 
-    total_credits = sum(get_similarity_weight(r.expected, r.spoken) for r in results)
+    total_credits = 0.0
+    for r in results:
+        if r.correct:
+            total_credits += 1.0
+        elif r.unsure:
+            # Grant partial neutral credit for low-confidence recognizer uncertainty
+            total_credits += 0.5
+        else:
+            total_credits += get_similarity_weight(r.expected, r.spoken)
+
     overall_score = round(100.0 * total_credits / len(results), 1)
     return overall_score, results
 
@@ -112,22 +141,18 @@ def score_words(
     words: List[str],
     expected_per_word: List[List[str]],
     spoken: List[str],
+    confidences: Optional[List[float]] = None,
 ) -> Tuple[float, List[WordResult]]:
-    """Attribute spoken phonemes to individual words and compute per-word scores.
-
-    Returns (overall_score, list[WordResult]).
-    """
+    """Attribute spoken phonemes to individual words and compute per-word scores."""
     if not words or not expected_per_word:
         return 0.0, []
 
-    # Flatten normalized expected phonemes
     normalized_expected_per_word = [normalize_phonemes(w_ph) for w_ph in expected_per_word]
     all_expected = [ph for w_ph in normalized_expected_per_word for ph in w_ph]
     norm_spoken = normalize_phonemes(spoken)
 
-    overall_score, all_results = score_pronunciation(all_expected, norm_spoken)
+    overall_score, all_results = score_pronunciation(all_expected, norm_spoken, confidences=confidences)
 
-    # Attribute aligned phonemes to words based on expected phoneme boundaries
     word_results: List[WordResult] = []
     res_idx = 0
     total_res = len(all_results)
@@ -141,7 +166,6 @@ def score_words(
         while res_idx < total_res:
             r = all_results[res_idx]
 
-            # Stop consuming if word boundary is reached
             if not is_last_word and expected_consumed >= target_expected_count:
                 if r.expected is not None:
                     break
@@ -155,17 +179,20 @@ def score_words(
             if not is_last_word and expected_consumed >= target_expected_count:
                 break
 
-        # If it's the last word, consume any trailing insertions
         if is_last_word:
             while res_idx < total_res:
                 current_word_phonemes.append(all_results[res_idx])
                 res_idx += 1
 
-        # Calculate score for this word
         if current_word_phonemes:
-            word_credits = sum(
-                get_similarity_weight(p.expected, p.spoken) for p in current_word_phonemes
-            )
+            word_credits = 0.0
+            for p in current_word_phonemes:
+                if p.correct:
+                    word_credits += 1.0
+                elif p.unsure:
+                    word_credits += 0.5
+                else:
+                    word_credits += get_similarity_weight(p.expected, p.spoken)
             word_score = round(100.0 * word_credits / len(current_word_phonemes), 1)
         else:
             word_score = 0.0
@@ -178,29 +205,28 @@ def score_words(
 def generate_feedback(words: List[WordResult]) -> List[str]:
     """Generate readable, actionable feedback strings for a list of WordResults.
 
-    If more than 70% of a word's sounds are wrong, condenses the feedback into:
-      "'{word}' was not detected."
-    Otherwise, produces specific phonetic coaching tips:
-      "You said /s/ in 'ship'; the expected sound is /ʃ/."
-      "The sound /θ/ was missing in 'think'."
-      "Extra sound /r/ was added in 'cat'."
+    Rules:
+    - Unsure (low-confidence) sounds are NOT counted as mistakes in feedback.
+    - If > 70% of a word's confident sounds are wrong: "'{word}' was not detected."
+    - Otherwise produces specific phonetic advice for confident mistakes.
     """
     tips: List[str] = []
     for w in words:
         if not w.phonemes:
             continue
 
-        total_sounds = len(w.phonemes)
-        wrong_sounds = sum(1 for r in w.phonemes if not r.correct)
+        # Filter out unsure sounds when judging word detection
+        confident_sounds = [r for r in w.phonemes if not r.unsure]
+        total_confident = len(confident_sounds)
+        wrong_confident = sum(1 for r in confident_sounds if not r.correct)
 
-        # High-error threshold: if > 70% of sounds are wrong, give a single summary message
-        if total_sounds > 0 and (wrong_sounds / total_sounds) > 0.7:
+        if total_confident > 0 and (wrong_confident / total_confident) > 0.7:
             tips.append(f"'{w.word}' was not detected.")
             continue
 
-        # Per-sound diagnostic coaching
         for r in w.phonemes:
-            if r.correct:
+            # Skip correct or low-confidence unsure sounds
+            if r.correct or r.unsure:
                 continue
             if r.expected and r.spoken:
                 tips.append(f"You said /{r.spoken}/ in '{w.word}'; the expected sound is /{r.expected}/.")

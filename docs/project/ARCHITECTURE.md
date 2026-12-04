@@ -32,8 +32,8 @@ flowchart TD
         end
 
         subgraph SpeechModule["Speech Recognizer (ml/speech)"]
-            AudioPrep["audio_utils (16kHz load, trim silence, normalise)"]
-            RecEng["recognizer.recognize_phonemes()"]
+            AudioPrep["audio_utils (80Hz HPF, top_db=40 trim + 150ms pad, -3dBFS norm, quality gate)"]
+            RecEng["recognizer.recognize_phonemes() + CTC confidence"]
             Model["wav2vec 2.0 (facebook/wav2vec2-lv-60-espeak-cv-ft)"]
             Singleton["CPU Memory Model Cache (Loaded Once)"]
             MockRec["Mock Recognizer (USE_MOCK_ML=1)"]
@@ -132,8 +132,8 @@ sequenceDiagram
 | **Database Access** | `app/db.py` | Thread-safe SQLite attempt persistence and querying. | R4 |
 | **ML Glue** | `ml/pipeline.py` | Orchestrates reference extraction, recognition, and scoring with per-stage timing metrics. | R1 |
 | **Data Contracts** | `ml/contracts.py` | Immutable dataclasses defining interchange formats. | R1 |
-| **Speech Preprocessing** | `ml/speech/audio_utils.py` | 16 kHz mono loading, silence trimming (top-db=30), peak normalisation. | R2 |
-| **Acoustic Recognizer** | `ml/speech/recognizer.py` | Pretrained wav2vec 2.0 acoustic phone decoder with singleton CPU model cache. | R2 |
+| **Speech Preprocessing** | `ml/speech/audio_utils.py` | 16 kHz mono loading, 80 Hz high-pass filter, gentle silence trimming (`top_db=40`, 150 ms pad), `-3 dBFS` peak normalisation, SNR/clipping/quietness quality gate. | R2 |
+| **Acoustic Recognizer** | `ml/speech/recognizer.py` | Pretrained wav2vec 2.0 acoustic phone decoder with singleton CPU model cache and per-phoneme CTC softmax confidence. | R2 |
 | **Reference Phonemes** | `ml/reference/reference_phonemes.py` | Cross-lingual IPA generation via eSpeak NG / phonemizer with LRU cache. | R3 |
 | **Phoneme Normalizer** | `ml/reference/phoneme_map.py` | Symbol set harmonization (vowel lengths, atomic diphthongs, stress stripping). | R3 |
 | **Weighted Scorer** | `ml/scoring/scorer.py` | Levenshtein alignment with similarity cost matrix, multi-word scoring, and human feedback. | R3 |
@@ -179,24 +179,27 @@ Inter-module communication is governed by three strictly typed dataclasses:
 ```python
 @dataclass
 class PhonemeResult:
-    expected: str      # Expected IPA phoneme symbol (e.g. "ʃ")
-    spoken: str        # Spoken IPA phoneme detected (e.g. "s")
-    correct: bool      # True if matched or close phonetic equivalent
+    expected: Optional[str]   # Expected IPA phoneme symbol (None = extra sound spoken)
+    spoken: Optional[str]     # Spoken IPA phoneme detected (None = sound missing)
+    correct: bool             # True if matched or close phonetic equivalent
+    confidence: Optional[float] = None  # Model CTC softmax probability [0.0, 1.0]
+    unsure: bool = False                # True if low confidence (< 0.50)
 
 @dataclass
 class WordResult:
-    word: str                     # Individual word in target phrase
-    score: float                  # Word accuracy score (0.0 to 100.0)
-    phonemes: list[PhonemeResult] # Attributed phoneme breakdown
+    word: str                              # Individual word in target phrase
+    score: float                           # Word accuracy score (0.0 to 100.0)
+    phonemes: list[PhonemeResult]          # Attributed phoneme breakdown
 
 @dataclass
 class AssessmentResult:
-    language: str              # Target language
-    target_text: str           # Full target phrase
-    overall_score: float       # Overall pronunciation score (0.0 to 100.0)
-    words: list[WordResult]    # Sound-by-sound word attribution
-    feedback: list[str]        # Human-readable coaching tips
-    timing: dict = None        # Sub-second latency breakdown (seconds)
+    language: str                          # Target language
+    target_text: str                       # Full target phrase
+    overall_score: float                   # Overall pronunciation score (0.0 to 100.0)
+    words: list[WordResult]                # Sound-by-sound word attribution
+    feedback: list[str]                    # Human-readable coaching tips
+    timing: dict[str, float]               # Sub-second latency breakdown (seconds)
+    audio_quality: dict[str, Any]          # Pre-scoring audio quality metrics & status
 ```
 
 ---

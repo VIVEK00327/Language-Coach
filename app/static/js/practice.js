@@ -136,7 +136,14 @@
     clearError();
     recordedChunks = [];
     try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+        }
+      });
     } catch (err) {
       if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")
         showError("Microphone Access Denied", "Permission was blocked. Click the lock icon in your browser address bar to allow microphone access.");
@@ -246,6 +253,20 @@
     DOM.scoreNumber.textContent = score;
     DOM.scoreRingFill.style.strokeDashoffset = SCORE_C * (1 - score / 100);
 
+    var qualityEl = document.getElementById("audio-quality-badge");
+    if (qualityEl && data.audio_quality) {
+      var q = data.audio_quality;
+      qualityEl.classList.remove("hidden", "quality-good", "quality-warn");
+      qualityEl.textContent = "🎙️ Audio Check: " + q.message;
+      if (q.status === "good") {
+        qualityEl.classList.add("quality-good");
+      } else {
+        qualityEl.classList.add("quality-warn");
+      }
+    } else if (qualityEl) {
+      qualityEl.classList.add("hidden");
+    }
+
     var sc = document.querySelector(".score-card");
     if (sc) {
       sc.classList.remove("score-high", "score-medium", "score-low");
@@ -267,12 +288,23 @@
         var row = document.createElement("div"); row.className = "phoneme-chips-row";
         (w.phonemes || []).forEach(function (p) {
           var chip = document.createElement("span");
-          chip.className = "phone-chip " + (p.correct ? "chip-correct" : "chip-wrong");
-          if (p.correct) chip.textContent = "/" + p.expected + "/";
-          else if (p.expected && p.spoken)
+          if (p.correct) {
+            chip.className = "phone-chip chip-correct";
+            chip.textContent = "/" + p.expected + "/";
+          } else if (p.unsure) {
+            chip.className = "phone-chip chip-unsure";
+            chip.title = "Acoustic confidence below threshold (" + Math.round((p.confidence || 0) * 100) + "%)";
+            chip.innerHTML = "/" + (p.expected || "?") + '/ <span class="chip-arrow" aria-hidden="true">&rarr;</span> /' + (p.spoken || "?") + "/ <small>(unsure)</small>";
+          } else if (p.expected && p.spoken) {
+            chip.className = "phone-chip chip-wrong";
             chip.innerHTML = "/" + p.expected + '/ <span class="chip-arrow" aria-hidden="true">&rarr;</span> /' + p.spoken + "/";
-          else if (p.expected) chip.textContent = "[missing /" + p.expected + "/]";
-          else chip.textContent = "[extra /" + p.spoken + "/]";
+          } else if (p.expected) {
+            chip.className = "phone-chip chip-wrong";
+            chip.textContent = "[missing /" + p.expected + "/]";
+          } else {
+            chip.className = "phone-chip chip-wrong";
+            chip.textContent = "[extra /" + p.spoken + "/]";
+          }
           row.appendChild(chip);
         });
         card.appendChild(row);

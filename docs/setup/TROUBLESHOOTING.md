@@ -1,6 +1,6 @@
 # Language Coach — Troubleshooting Guide
 
-This matrix catalogs common setup, runtime, and environment issues with their root causes and verified fixes.
+This matrix catalogs common setup, runtime, audio quality, and environment issues with their root causes and verified fixes.
 
 ---
 
@@ -8,35 +8,40 @@ This matrix catalogs common setup, runtime, and environment issues with their ro
 
 | Symptom | Root Cause | Verified Fix |
 |---|---|---|
-| **Assessment result looks fake (spoken sounds always `w, o, t, e, r`, latency 0s).** | `USE_MOCK_ML=1` is active in `.env`. The mock recognizer is returning simulated static test phonemes. | Open `.env`, set `USE_MOCK_ML=0`, and restart the Flask server (`python run.py`). Ensure `PHONEME_MODEL_NAME=facebook/wav2vec2-lv-60-espeak-cv-ft` is set. |
-| **`RuntimeError: PHONEME_MODEL_NAME environment variable is empty or not configured`** | `USE_MOCK_ML=0` is set, but `PHONEME_MODEL_NAME` is missing or commented out in `.env`. | Add `PHONEME_MODEL_NAME=facebook/wav2vec2-lv-60-espeak-cv-ft` to `.env` and restart the server. |
-| **Changes made in `.env` have no effect.** | Environment variables are loaded once when Python initializes `app/config.py`. Live processes do not detect file edits. | Stop the running server with `Ctrl+C` in your terminal and restart with `python run.py`. |
-| **`RuntimeError: Error opening ...: Format not recognised` (WAV/WebM issue)** | The browser sent raw WebM audio directly to Python `soundfile`, which requires RIFF WAVE format. | Ensure `app/static/js/wav.js` is loaded on `practice.html`. The browser `OfflineAudioContext` decodes WebM and encodes a 16 kHz mono 16-bit PCM WAV before upload. |
-| **`phonemizer.backend.EspeakBackendError: espeak not installed` or not found** | eSpeak NG binary is missing from system `PATH` or dynamic library cannot be resolved by Python. | **Windows:** Install eSpeak NG from GitHub Releases MSI. If needed, set: `$env:PHONEMIZER_ESPEAK_LIBRARY="C:\Program Files\eSpeak NG\libespeak-ng.dll"`.<br>**Linux:** `sudo apt-get install -y espeak-ng`.<br>**macOS:** `brew install espeak-ng`. |
-| **PowerShell error: `The token '&&' is not a valid statement separator in this version.`** | Windows PowerShell 5.1 does not support the bash `&&` chaining operator. | Run commands individually on separate lines, or use a semicolon `;` instead of `&&`. For example:<br>`git add -A`<br>`git commit -m "msg"`<br>`git push` |
-| **Microphone blocked: "Microphone Access Denied" alert in UI.** | Browser security denied microphone access, or site is not on `localhost`/`127.0.0.1`. | Click the camera/microphone icon or lock icon in the browser address bar, set Microphone to **Allow**, and refresh. Access the app via `http://127.0.0.1:5000` (browsers treat `127.0.0.1` as a secure origin). |
-| **First assessment request takes 60–90 seconds to respond.** | On the very first request in `USE_MOCK_ML=0` mode, PyTorch downloads the 1.18 GB wav2vec 2.0 weights and warms up the CPU cache. | This is normal one-time behavior. The UI displays: *"First run loads the model... This can take a minute while neural weights load into CPU memory."* Subsequent attempts will process in 0.5–1.5 seconds. |
-| **`OSError: [Errno 98] Address already in use` or `[WinError 10048] Only one usage of each socket address`** | Port 5000 is occupied by an orphaned Flask process or another service (e.g. macOS AirPlay Receiver). | **Windows:** Kill the process holding port 5000:<br>`Get-Process -Id (Get-NetTCPConnection -LocalPort 5000).OwningProcess | Stop-Process`<br>**Linux/Mac:** `lsof -ti:5000 | xargs kill -9`<br>Alternatively, run Flask on an alternate port: `python run.py --port 5001`. |
-| **PyTorch install slow or failing (`pip install torch`)** | Default PyTorch wheel includes multi-gigabyte CUDA GPU drivers which are unnecessary for our CPU-only architecture. | Install the official lightweight CPU-only wheel directly:<br>`pip install torch --index-url https://download.pytorch.org/whl/cpu` |
-| **`OSError: [Errno 28] No space left on device` during model download** | The default Hugging Face cache directory (`~/.cache/huggingface/`) ran out of disk space. | Set the cache directory to a drive with at least 5 GB free space in `.env` or terminal:<br>`$env:HF_HOME="D:\hf_cache"` |
-| **`git status` shows `.env` as untracked or modified** | `.gitignore` is missing or `.env` was previously added to the Git index cache. | Remove `.env` from git tracking without deleting your local file:<br>`git rm --cached .env`<br>`git commit -m "R1: untrack .env"`<br>Verify `.gitignore` contains `.env`. |
-| **`Audio clip is ...s long (max limit is 15.0s)` error banner** | The uploaded audio clip exceeded the maximum allowed duration limit of 15 seconds. | Keep practice recordings concise (single words or short phrases). The UI automatically stops recording at 10 seconds. |
-| **Sanskrit words produce no sound in "Listen" mode** | Browser `speechSynthesis` voices lack a native classical Sanskrit (`sa-IN`) voice package. | Language Coach automatically maps Sanskrit to the Hindi voice (`hi-IN`) as an acoustic approximation, and displays an informative notification. |
+| **Assessment result looks fake (spoken sounds always `w, o, t, e, r`, latency 0s).** | `USE_MOCK_ML=1` is active in `.env`. | Open `.env`, set `USE_MOCK_ML=0`, ensure `PHONEME_MODEL_NAME=facebook/wav2vec2-lv-60-espeak-cv-ft`, press `Ctrl+C`, and restart `python run.py`. |
+| **`RuntimeError: PHONEME_MODEL_NAME environment variable is empty` or model load error** | `USE_MOCK_ML=0` is enabled, but `PHONEME_MODEL_NAME` is empty or offline cache is not downloaded yet. | Set `PHONEME_MODEL_NAME=facebook/wav2vec2-lv-60-espeak-cv-ft` in `.env`, ensure internet access on the very first run (~1.18 GB download), and restart `python run.py`. |
+| **Changes made in `.env` have no effect.** | `.env` is read once at server startup in `app/config.py`. | Stop the server (`Ctrl+C`) and restart with `python run.py`. |
+| **UI shows `"Too quiet, move closer to your microphone."`** | Server Audio Quality Gate detected `peak < 0.025` or `RMS < -42 dBFS`. | Speak closer to your microphone (`15–20 cm`), increase OS mic input gain, and re-record. Set `SAVE_DEBUG_AUDIO=1` in `.env` to listen to the exact saved WAV in `data/raw/debug/`. |
+| **UI shows `"Microphone clipping detected..."`** | Over 3% of audio samples hit full-scale saturation (`>= 0.985`). | Lower microphone boost/gain in OS Sound Settings or sit slightly further back from the mic. |
+| **UI shows `"Background noise detected..."`** | Low estimated SNR (`< 4 dB` with elevated noise floor). | Move away from loud fans/ACs, close open windows, or wear a headset microphone. |
+| **UI shows `"Recording too short (under 0.3s)"`** | Click-to-stop happened too fast, or the initial 150 ms click-skip trimmed nearly the whole clip. | Wait half a second after clicking **Record**, speak clearly, then click **Stop & Check**. |
+| **`ModuleNotFoundError: No module named 'scipy'` (or `'torch'`, `'transformers'`)** | Dependencies were partially installed before `requirements.txt` was updated. | Activate `.venv` and run:<br>`pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu`<br>`pip install -r requirements.txt` |
+| **`phonemizer.backend.EspeakBackendError: espeak not installed`** | eSpeak NG binary/DLL is missing from `PATH`. | **Windows:** Install `.msi` from eSpeak NG Releases; if needed set `$env:PHONEMIZER_ESPEAK_LIBRARY="C:\Program Files\eSpeak NG\libespeak-ng.dll"`.<br>**Linux:** `sudo apt-get install -y espeak-ng libespeak-ng-dev`.<br>**macOS:** `brew install espeak-ng`. |
+| **PowerShell error: `The token '&&' is not a valid statement separator`** | Windows PowerShell 5.1 does not support bash `&&`. | Run commands on separate lines (one command per line). |
+| **Microphone blocked: `"Microphone Access Denied"` in browser** | Browser permission denied, or app accessed over non-localhost IP. | Open `http://127.0.0.1:5000` (trusted origin), click the lock/site icon next to the URL bar, allow Microphone, and reload. |
+| **First real assessment request takes 60–90 seconds.** | One-time Hugging Face weight download (~1.18 GB) + CPU model warm-up. | Wait once; the UI shows a progress notice and caches weights in `~/.cache/huggingface/hub/` and CPU RAM. Later requests take ~0.5–1.5s. |
+| **`OSError: Address already in use` / `[WinError 10048]` on port 5000** | Another process (old Flask server or macOS AirPlay) is using port 5000. | **Windows:** Kill owner on port 5000:<br>`Get-Process -Id (Get-NetTCPConnection -LocalPort 5000).OwningProcess \| Stop-Process`<br>**macOS/Linux:** `lsof -ti:5000 \| xargs kill -9`<br>Or start Flask on port 5001: `flask --app run run --port 5001`. |
+| **PyTorch install hangs or downloads >2 GB CUDA wheels** | Standard `pip install torch` pulls NVIDIA CUDA libraries unnecessary on CPU laptops. | Install CPU-only wheel first:<br>`pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu` |
+| **`OSError: [Errno 28] No space left on device` during model download** | System drive holding `~/.cache/huggingface/` is full. | Point Hugging Face cache to a drive with 5+ GB free:<br>`$env:HF_HOME="D:\hf_cache"` |
+| **`git status` shows `.env` or `.wav` files** | `.env` or audio file was staged/tracked prematurely. | Untrack without deleting locally:<br>`git rm --cached .env`<br>Confirm `.gitignore` includes `.env` and `*.wav`. |
 
 ---
 
-## Still Having Issues?
+## Quick Diagnostic Commands
 
-Run the diagnostic script:
+Run the doctor script:
 ```powershell
 python scripts\check_setup.py
 ```
-If all checks report `[PASS]`, run unit tests to isolate the component:
+
+Run the full test suite:
 ```powershell
 python -m pytest tests -v
 ```
-To test specific subsystems:
-- Speech preprocessing: `python -m pytest tests/test_audio_utils.py`
-- Reference phonemizer: `python -m pytest tests/test_reference.py`
-- Phoneme scoring: `python -m pytest tests/test_scorer.py`
-- Flask API endpoints: `python -m pytest tests/test_api.py`
+
+Run targeted module tests:
+- Audio preprocessing & quality gate: `python -m pytest tests/test_audio_utils.py -v`
+- Recognizer & CTC confidence: `python -m pytest tests/test_recognizer.py -v`
+- Reference phonemizer: `python -m pytest tests/test_reference.py -v`
+- Phoneme scoring & feedback: `python -m pytest tests/test_scorer.py -v`
+- Flask API routes: `python -m pytest tests/test_api.py -v`

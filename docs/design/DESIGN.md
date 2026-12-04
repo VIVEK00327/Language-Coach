@@ -74,8 +74,13 @@ The application supports instant theme switching. A synchronous inline script in
 - Monospace font (`monospace`) for precise IPA glyph rendering.
 - Correct sound: `.chip-correct` &rarr; translucent green background with green border.
 - Substituted sound: `.chip-wrong` &rarr; translucent red background displaying `/expected/ → /spoken/`.
+- Low-confidence sound (`confidence < 0.50`): `.chip-unsure` &rarr; muted grey chip (`--surface-subtle`, `--text-muted`) excluded from negative feedback.
 
-### 5. Circular Score Ring (`.score-ring`)
+### 5. Audio Quality Pill (`.audio-quality-pill`)
+- Displayed above word breakdown cards using `aria-live="polite"`.
+- `.quality-good` (green) for clean recordings (`"Sounded clear"`); `.quality-warn` (amber) for mild background noise or warnings.
+
+### 6. Circular Score Ring (`.score-ring`)
 - SVG 120px ring with animated `stroke-dashoffset` transition (`0.8s cubic-bezier(0.4, 0, 0.2, 1)`).
 - Dynamically colored: Green ($\ge 70\%$), Amber ($40\text{--}69\%$), Red ($< 40\%$).
 

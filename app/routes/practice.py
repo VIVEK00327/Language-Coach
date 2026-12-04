@@ -2,20 +2,24 @@
 Provides Home (/), Practice (/practice), and Progress (/progress) pages,
 plus the core /api/assess, /api/languages, /api/content, /api/progress endpoints.
 """
+from datetime import datetime
 import json
 import logging
 import os
+import re
 import tempfile
 from pathlib import Path
 from flask import Blueprint, jsonify, render_template, request
 from app import db
 from ml.pipeline import assess
 from ml.reference.reference_phonemes import SUPPORTED
+from ml.speech.audio_utils import load_audio, check_audio_quality
 
 log = logging.getLogger(__name__)
 
 bp = Blueprint("practice", __name__)
 CONTENT_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "content"
+DEBUG_AUDIO_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "raw" / "debug"
 
 MAX_DURATION_SECONDS = 15.0
 
@@ -87,25 +91,49 @@ def assess_route():
         if len(header) < 12 or header[:4] != b"RIFF" or header[8:12] != b"WAVE":
             return jsonify({"error": "Audio must be a WAV recording, please try again."}), 400
 
-        # Validate audio duration using soundfile
-        import soundfile as sf
+        # Load audio data via soundfile/audio_utils
         try:
-            info = sf.info(tmp_path)
+            raw_audio = load_audio(tmp_path, sr=16_000)
         except Exception as read_err:
-            log.warning("soundfile failed to inspect '%s': %s", tmp_path, read_err)
+            log.warning("Failed to load audio '%s': %s", tmp_path, read_err)
             return jsonify({"error": "Audio must be a WAV recording, please try again."}), 400
 
-        if info.duration <= 0.0:
-            return jsonify({"error": "Audio recording is empty, please try again."}), 400
+        # Optional Debug Audio Logging (SAVE_DEBUG_AUDIO=1)
+        if os.getenv("SAVE_DEBUG_AUDIO", "0") in ("1", "true", "True"):
+            try:
+                DEBUG_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                clean_slug = re.sub(r"[^\w\-_]", "_", text)[:25]
+                debug_file = DEBUG_AUDIO_DIR / f"{timestamp}_{language}_{clean_slug}.wav"
 
-        if info.duration > MAX_DURATION_SECONDS:
+                import soundfile as sf
+                sf.write(str(debug_file), raw_audio, 16_000, subtype="PCM_16")
+
+                duration_sec = len(raw_audio) / 16_000.0
+                peak = float(abs(raw_audio).max()) if len(raw_audio) else 0.0
+                peak_dbfs = 20.0 * (0.0 if peak <= 0 else -100.0 if peak < 1e-5 else (raw_audio.__abs__().max()))
+                rms = float((raw_audio ** 2).mean() ** 0.5) if len(raw_audio) else 0.0
+
+                log.info(
+                    "DEBUG AUDIO SAVED: '%s' | Duration: %.2fs | Peak: %.4f | RMS: %.4f | SR: 16000 Hz",
+                    debug_file.name, duration_sec, peak, rms
+                )
+            except Exception as debug_err:
+                log.warning("Could not save debug audio: %s", debug_err)
+
+        # Audio Quality Gate Check before scoring
+        quality = check_audio_quality(raw_audio, sr=16_000)
+        if not quality["usable"]:
+            log.info("Audio rejected by quality gate: %s (%s)", quality["status"], quality["message"])
             return jsonify({
-                "error": f"Audio clip is {info.duration:.1f}s long (max limit is {MAX_DURATION_SECONDS}s). Please record a shorter attempt."
+                "error": quality["message"],
+                "audio_quality": quality
             }), 400
 
         # Execute ML assessment
         try:
             result = assess(tmp_path, text, language).to_dict()
+            result["audio_quality"] = quality
         except Exception as pipeline_err:
             log.exception("Assessment failed on '%s' (%s): %s", text, language, pipeline_err)
             return jsonify({"error": f"Assessment service error: {pipeline_err}"}), 500

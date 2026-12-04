@@ -70,3 +70,22 @@ def test_readable_feedback_format():
     )
     feedback = generate_feedback([word])
     assert feedback == ["You said /s/ in 'ship'; the expected sound is /ʃ/."]
+
+
+def test_low_confidence_marked_unsure_and_omitted_from_error_feedback():
+    expected = ["ʃ", "ɪ", "p"]
+    spoken = ["s", "ɪ", "p"]
+    # Model is unsure about 's' (confidence 0.35 < 0.50)
+    confidences = [0.35, 0.95, 0.98]
+
+    score, results = score_pronunciation(expected, spoken, confidences=confidences)
+    assert results[0].unsure is True
+    assert results[0].confidence == 0.35
+    assert results[1].unsure is False
+
+    # Feedback should not count the unsure sound as a definite mistake
+    word = WordResult(word="ship", score=score, phonemes=results)
+    feedback = generate_feedback([word])
+    # Since only sound 0 was differing and it was unsure, no harsh error feedback
+    assert not any("You said /s/" in f for f in feedback)
+

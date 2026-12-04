@@ -43,7 +43,7 @@
   - Scaffold, testing infrastructure, and end-to-end pipeline glue with per-stage timing metrics (`reference`, `recognizer`, `scoring`).
   - Automated smoke test runner (`evaluation/smoke_test.py`) operating on local audio.
 - **Audio Preprocessing (R2):**
-  - `ml/speech/audio_utils.py`: 16 kHz resampler, stereo downmixer, top-dB silence trimmer, and peak normaliser.
+  - `ml/speech/audio_utils.py`: 16 kHz resampler, stereo downmixer, 80 Hz HPF, gentle silence trimmer (`top_db=40`, 150 ms pad), `-3 dBFS` peak normaliser, and pre-scoring quality gate.
   - Recording utility (`scripts/record_clip.py`).
 - **Phonetics & Scoring Engine (R3):**
   - Real IPA reference extraction for English, French, and Hindi via eSpeak NG.
@@ -51,7 +51,7 @@
 - **Curricula & Benchmarks (R5):**
   - 88+ curated practice items across English, Hindi, Sanskrit, and French with 3 difficulty tiers.
   - Architecture specifications, literature review, and 5-minute volunteer testing protocol.
-- **Validation:** 23/23 unit tests passing in under 3 seconds on CPU.
+- **Validation:** Automated unit test suite passing cleanly in seconds on CPU (expanded to 50 tests covering audio quality, contracts, G2P, recognizer, scorer, and API).
 
 ---
 

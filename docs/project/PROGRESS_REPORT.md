@@ -39,7 +39,7 @@ $$\text{Total Completion} = \sum (\text{Component Weight} \times \text{Component
 | **Weighted Scorer & Multi-Word Attribution** | 15% | 95% | 14.25% | Similarity matrix, sound chips, word scores |
 | **Web Frontend & Dashboard UI** | 10% | 100% | 10.0% | Glassmorphic pages (`/`, `/practice`, `/progress`, `404`) |
 | **Empirical Evaluation & Human Correlation** | 10% | 20% | 2.0% | Volunteer test protocol ready; formal trials pending |
-| **Total Progress Estimate** | **100%** | — | **~82.75% of Phase 1 / ~40% of Final Project** | **40 automated tests passing (100%)** |
+| **Total Progress Estimate** | **100%** | — | **~82.75% of Phase 1 / ~40% of Final Project** | **50 automated tests passing (100%)** |
 
 ---
 
@@ -47,11 +47,11 @@ $$\text{Total Completion} = \sum (\text{Component Weight} \times \text{Component
 
 | Subsystem | What Is Real in Code Today | What Is Mock or Temporary Fallback |
 |---|---|---|
-| **Audio Processing** | 100% real: Web Audio API decodes audio blob, resamples to 16 kHz mono 16-bit PCM in browser; server trims silence with librosa and normalizes peak amplitude. | None. Server-side ffmpeg dependency completely eliminated. |
+| **Audio Processing** | 100% real: Web Audio API records with echo/noise constraints, trims the initial 150 ms button-click transient, and resamples to 16 kHz mono PCM WAV; server applies an 80 Hz Butterworth high-pass filter, gentle `top_db=40` trimming with 150 ms padding, `-3 dBFS` normalisation, and an automated SNR/clipping/quietness quality gate. | None. Server-side ffmpeg dependency completely eliminated. |
 | **Reference Phonemes** | 100% real: eSpeak NG extracts true IPA via `phonemizer` for English, French, and Hindi. LRU cached. | Sanskrit references temporarily map to Hindi eSpeak G2P until rule-based Sanskrit decomposition is built. Mock character splitter used only when `USE_MOCK_ML=1`. |
-| **Speech Recognizer** | Real English acoustic decoding via Hugging Face `facebook/wav2vec2-lv-60-espeak-cv-ft` running locally on CPU with singleton model caching. | Simulated static phonemes returned only when explicitly toggled via `USE_MOCK_ML=1`. French and Hindi acoustic fine-tuning planned for January. |
-| **Scoring Engine** | 100% real: Dynamic programming alignment using weighted substitution costs ($0.5$ credit for similar pairs like `/s/` & `/ʃ/`, `/t/` & `/d/`, `/p/` & `/b/`). | Optional learned regression calibrator (scikit-learn) planned for February evaluation phase. |
-| **Web UI & Database** | 100% real: Responsive glassmorphic layout, live Web Audio waveform, circular timer, animated score ring, SQLite database, and canvas score chart. | None. Fully functional on localhost. |
+| **Speech Recognizer** | Real English acoustic decoding via Hugging Face `facebook/wav2vec2-lv-60-espeak-cv-ft` running locally on CPU with singleton model caching and per-phoneme CTC softmax confidence filtering (`< 0.50` marked unsure). | Simulated static phonemes returned only when explicitly toggled via `USE_MOCK_ML=1`. French and Hindi acoustic fine-tuning planned for January. |
+| **Scoring Engine** | 100% real: Dynamic programming alignment using weighted substitution costs ($0.5$ credit for similar pairs like `/s/` & `/ʃ/`, `/t/` & `/d/`, `/p/` & `/b/`). Low-confidence unsure sounds are excluded from negative coaching tips. | Optional learned regression calibrator (scikit-learn) planned for February evaluation phase. |
+| **Web UI & Database** | 100% real: Responsive glassmorphic layout, live Web Audio waveform, circular timer, animated score ring, audio quality badge, SQLite database, and canvas score chart. | None. Fully functional on localhost. |
 
 ---
 
@@ -61,7 +61,7 @@ $$\text{Total Completion} = \sum (\text{Component Weight} \times \text{Component
 |---|---|---|---|
 | **Sanskrit Corpus Scarcity** | **High** | Off-the-shelf ASR models and phoneme datasets for classical Sanskrit are virtually non-existent. | Sanskrit spelling in Devanagari is almost 100% phonetically regular. We are developing a deterministic rule-based G2P algorithm (handling visarga, anusvara, and vowel lengths) and recording native Sanskrit teachers for validation. |
 | **CPU Latency on Laptops** | **Medium** | Large neural models (like Whisper large or wav2vec XLSR) can take 10+ seconds per clip on dual-core CPUs. | We selected `wav2vec2-lv-60-espeak-cv-ft` (~1.18 GB), initialize it once as a memory singleton, and keep audio clips strictly under 10 seconds. Execution takes ~0.5–1.5s on modern quad-core CPUs. |
-| **Microphone Variation** | **Low** | Different hardware mics produce clipping, low volume, or background noise. | Server-side `audio_utils.py` applies top-db=30 silence trimming and peak amplitude normalization to scale all signals to a standard $[-1.0, 1.0]$ range. Client UI alerts users if speech is too quiet. |
+| **Microphone Variation** | **Low** | Different hardware mics produce clipping, low volume, click pops, or background noise. | Client `wav.js` trims the initial 150 ms button-click noise; server `audio_utils.py` applies an 80 Hz HPF, gentle `top_db=40` trimming with 150 ms padding, `-3 dBFS` normalisation, and a pre-scoring quality gate that gives immediate UI feedback (`Sounded clear`, `Too quiet`, `Microphone clipping detected`, `Background noise detected`). |
 
 ---
 

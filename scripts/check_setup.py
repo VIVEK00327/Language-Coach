@@ -31,8 +31,10 @@ def check_python_version() -> bool:
 def check_required_packages() -> bool:
     packages = [
         ("flask", "Flask"),
+        ("dotenv", "python-dotenv"),
         ("soundfile", "soundfile"),
         ("numpy", "numpy"),
+        ("scipy", "scipy"),
         ("phonemizer", "phonemizer"),
         ("librosa", "librosa"),
         ("pytest", "pytest"),
@@ -52,6 +54,26 @@ def check_required_packages() -> bool:
         print(f"  {FAIL_ICON} Missing packages: {', '.join(missing)}")
         print("         Fix: Run 'pip install -r requirements.txt'")
     return all_ok
+
+
+def check_ml_packages() -> bool:
+    ml_pkgs = [("torch", "torch"), ("transformers", "transformers")]
+    missing = []
+    for mod_name, disp_name in ml_pkgs:
+        try:
+            __import__(mod_name)
+        except ImportError:
+            missing.append(disp_name)
+
+    if not missing:
+        import torch
+        print(f"  {PASS_ICON} Real ML packages ready (torch {torch.__version__}, transformers)")
+        return True
+
+    print(f"  {WARN_ICON} Missing real ML packages: {', '.join(missing)}")
+    print("         Fix: Run 'pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu' then 'pip install -r requirements.txt'")
+    print("              (Mock mode USE_MOCK_ML=1 still works without torch/transformers).")
+    return False
 
 
 def check_espeak() -> bool:
@@ -104,6 +126,7 @@ def check_env_file() -> bool:
         "DATABASE_PATH",
         "UPLOAD_MAX_MB",
         "USE_MOCK_ML",
+        "SAVE_DEBUG_AUDIO",
         "WHISPER_MODEL_SIZE",
         "PHONEME_MODEL_NAME",
         "HF_TOKEN",
@@ -174,6 +197,7 @@ def main():
     checks = [
         ("Python Version", check_python_version),
         ("Core Python Packages", check_required_packages),
+        ("Acoustic ML Packages (PyTorch & Transformers)", check_ml_packages),
         ("eSpeak NG Phonemizer", check_espeak),
         ("Environment Configuration", check_env_file),
         ("Microphone Recording Lib", check_microphone_lib),

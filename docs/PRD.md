@@ -37,8 +37,8 @@ Browser (record, feedback) -> POST /api/assess -> app/routes -> ml/pipeline.asse
   ml/reference  (expected phonemes) + ml/speech (spoken phonemes) -> ml/scoring (align, score)
   -> AssessmentResult JSON -> UI; attempt saved to SQLite (app/db.py)
 ```
-**Contract (`ml/contracts.py`, do not change without lead):** `PhonemeResult(expected, spoken, correct)`,
-`WordResult(word, score, phonemes)`, `AssessmentResult(language, target_text, overall_score, words, feedback, timing)`.
+**Contract (`ml/contracts.py`, do not change without lead):** `PhonemeResult(expected, spoken, correct, confidence=None, unsure=False)`,
+`WordResult(word, score, phonemes)`, `AssessmentResult(language, target_text, overall_score, words, feedback, timing, audio_quality)`.
 **Stable signatures:**
 - `get_reference_phonemes(text, language) -> list[str]` (`ml/reference/reference_phonemes.py`, R3)
 - `recognize_phonemes(audio_path, language) -> list[str]` (`ml/speech/recognizer.py`, R2)
@@ -69,11 +69,11 @@ Content files: `data/content/<language>.json` with `levels: {beginner, intermedi
 | **Sanskrit Corpora** | Sanskrit | Evaluate classical pronunciation, sandhi, and chanting | Teacher recordings / Curated evaluation clips |
 
 ## 6. Stack
-Python 3.10+, Flask 3.1, SQLite 3, Librosa / SoundFile, Hugging Face `transformers` (wav2vec 2.0 `facebook/wav2vec2-lv-60-espeak-cv-ft`), `phonemizer` + eSpeak NG, Web Audio API (`AudioContext`), vanilla HTML5/CSS3, `pytest`, `python-dotenv`.
+Python 3.10+, Flask 3.1, SQLite 3, NumPy, SciPy, Librosa, SoundFile, PyTorch (CPU), Hugging Face `transformers` (wav2vec 2.0 `facebook/wav2vec2-lv-60-espeak-cv-ft`), `phonemizer` + eSpeak NG, Web Audio API (`AudioContext`), vanilla HTML5/CSS3, `pytest`, `python-dotenv`.
 
 ## 7. Timeline
 Synopsis phases: Requirements & planning (Nov-Dec); Content & setup (Nov-Dec); Audio pipeline & UI (Dec-Jan); Core app & ML (Dec-Feb); Integration, testing, evaluation (Feb-Mar); Documentation & final demo (Mar-Apr); **Deployment** (Mar-Apr, last).
-**30 Nov milestone completed:** English end-to-end local execution with real wav2vec 2.0 recognizer; 4-language word lists; glassmorphic UI; progress dashboard; in-browser WAV encoding; 40 passing tests.
+**30 Nov milestone completed:** English end-to-end local execution with real wav2vec 2.0 recognizer; 4-language word lists; glassmorphic UI; progress dashboard; in-browser WAV encoding + audio quality gate + CTC confidence scoring; 50 passing tests.
 Later: Dec Hindi/French ASR testing, speechocean762 correlation; Jan Sanskrit rule-based G2P, scoring refinements; Feb user evaluation; Mar packaging; Apr final thesis/viva.
 
 ## 8. Roles (owners; edit only your own folders)
@@ -97,3 +97,4 @@ Later: Dec Hindi/French ASR testing, speechocean762 correlation; Jan Sanskrit ru
 | 2026-11-27 | Pretrained wav2vec 2.0 (`lv-60-espeak-cv-ft`) on CPU | Decodes raw IPA without language model over-correction |
 | 2026-11-27 | In-browser 16 kHz mono WAV conversion via AudioContext | Eliminates server-side ffmpeg subprocess dependencies |
 | 2026-11-28 | Unified glassmorphic SaaS design system | Consistent, accessible visual identity across all views with instant zero-FOUT theme toggle |
+| 2026-11-28 | Pre-scoring Audio Quality Gate + CTC confidence (`unsure`) | Reject silent/clipped/noisy clips cleanly before scoring and avoid penalizing low-confidence (< 0.50) phones |

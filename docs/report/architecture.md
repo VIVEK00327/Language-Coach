@@ -29,9 +29,9 @@ flowchart TD
         end
 
         subgraph SpeechModule["Speech Recognizer (R2)"]
-            AudioPrep["ml.speech.audio_utils (load, trim, normalise)"]
+            AudioPrep["ml.speech.audio_utils (80Hz HPF, top_db=40 trim + 150ms pad, -3dBFS, quality gate)"]
             RecEng["ml.speech.recognize_phonemes()"]
-            Model["wav2vec 2.0 / Whisper Phoneme Model (Cached on CPU)"]
+            Model["wav2vec 2.0 Acoustic Phoneme Model (Cached on CPU + CTC Confidence)"]
             MockRec["Mock Recognizer (Fallback)"]
         end
 

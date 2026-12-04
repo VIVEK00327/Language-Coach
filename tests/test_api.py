@@ -62,6 +62,48 @@ def test_assess_valid_wav_returns_200(client, monkeypatch):
     assert "words" in json_data
     assert "feedback" in json_data
     assert "timing" in json_data
+    assert "audio_quality" in json_data
+    assert json_data["audio_quality"]["usable"] is True
+
+
+def test_assess_rejects_too_quiet_recording(client):
+    # Very faint sine wave
+    quiet_wav = _make_wav_bytes(duration_sec=0.5)
+    # Scale down raw bytes
+    data_np, sr = sf.read(io.BytesIO(quiet_wav), dtype="float32")
+    quiet_np = data_np * 0.001
+    buf = io.BytesIO()
+    sf.write(buf, quiet_np, sr, format="WAV", subtype="PCM_16")
+    buf.seek(0)
+
+    data = {
+        "text": "water",
+        "language": "english",
+        "audio": (buf, "quiet.wav", "audio/wav"),
+    }
+    res = client.post("/api/assess", data=data, content_type="multipart/form-data")
+    assert res.status_code == 400
+    json_data = res.get_json()
+    assert "Too quiet" in json_data["error"]
+
+
+def test_assess_saves_debug_audio_when_enabled(client, monkeypatch):
+    monkeypatch.setenv("SAVE_DEBUG_AUDIO", "1")
+    monkeypatch.setenv("USE_MOCK_ML", "1")
+    wav_bytes = _make_wav_bytes(duration_sec=0.5)
+
+    data = {
+        "text": "ship",
+        "language": "english",
+        "audio": (io.BytesIO(wav_bytes), "recording.wav", "audio/wav"),
+    }
+    res = client.post("/api/assess", data=data, content_type="multipart/form-data")
+    assert res.status_code == 200
+    from pathlib import Path
+    debug_dir = Path("data/raw/debug")
+    assert debug_dir.exists()
+    debug_files = list(debug_dir.glob("*_english_ship.wav"))
+    assert len(debug_files) > 0
 
 
 def test_assess_rejects_non_wav_upload(client):

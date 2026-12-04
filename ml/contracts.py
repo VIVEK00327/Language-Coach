@@ -9,6 +9,8 @@ class PhonemeResult:
     expected: Optional[str]   # None = extra sound spoken
     spoken: Optional[str]     # None = sound missing
     correct: bool
+    confidence: Optional[float] = None  # Model posterior probability [0.0, 1.0]
+    unsure: bool = False                # True if low confidence (< 0.50)
 
 
 @dataclass
@@ -26,6 +28,7 @@ class AssessmentResult:
     words: List[WordResult] = field(default_factory=list)
     feedback: List[str] = field(default_factory=list)
     timing: Dict[str, float] = field(default_factory=dict)
+    audio_quality: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
