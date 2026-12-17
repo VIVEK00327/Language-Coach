@@ -1,43 +1,106 @@
 {% extends "base.html" %}
 
 {% block title %}Practice Studio — Language Coach{% endblock %}
+{% block body_class %}practice-calm{% endblock %}
 
 {% block content %}
-<div class="practice-container">
-  <!-- Target & Selection Card -->
-  <section class="card control-card" aria-label="Language selection and target phrase">
-    <div class="selectors-row">
-      <div class="field">
-        <label for="language">Practice Language</label>
-        <select id="language" aria-label="Select practice language"></select>
+<div class="practice-stage">
+  <!-- Microphone Setup & Calibration Panel (Part 1 & 2) -->
+  <section id="mic-panel" class="glass-card mic-panel" aria-label="Microphone setup and diagnostics">
+    <div class="mic-panel-header">
+      <div class="mic-panel-title-group">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <h2 class="mic-panel-title">Microphone Setup</h2>
+        <span id="mic-ready-badge" class="mic-status-tag">Not tested</span>
       </div>
-      <div class="field">
-        <label for="word">Target Phrase</label>
-        <select id="word" aria-label="Select target phrase to practice"></select>
-      </div>
+      <button id="mic-panel-toggle" class="btn btn-secondary btn-sm" type="button" aria-expanded="false" aria-controls="mic-panel-body">
+        Configure &amp; Test Mic
+      </button>
     </div>
 
-    <div class="target-phrase-display">
-      <span class="target-label">Target to pronounce</span>
-      <h2 id="target-display" class="target-text">—</h2>
-      <div class="listen-action">
-        <button id="listen" class="btn btn-secondary" type="button" aria-label="Listen to reference pronunciation">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <span>Listen</span>
-        </button>
+    <div id="mic-panel-body" class="mic-panel-body hidden">
+      <div class="mic-controls-grid">
+        <div class="pill-field mic-device-field">
+          <label for="mic-device">Input Device</label>
+          <select id="mic-device" class="glass-select" aria-label="Select microphone input device">
+            <option value="">Default system microphone</option>
+          </select>
+        </div>
+
+        <div class="mic-test-actions">
+          <button id="mic-test-btn" class="btn btn-primary btn-sm" type="button">
+            Test microphone (2-step)
+          </button>
+        </div>
       </div>
+
+      <div class="mic-meter-row">
+        <span id="mic-test-step-label" class="meter-label">Live Input</span>
+        <div class="meter-bar">
+          <div id="mic-test-level" class="meter-fill" style="width: 0%;"></div>
+        </div>
+        <span id="mic-test-db" class="mic-db-readout">— dBFS</span>
+      </div>
+
+      <div id="mic-test-result" class="mic-test-result hidden" role="status" aria-live="polite">
+        <strong id="mic-test-verdict"></strong>
+        <span id="mic-test-msg"></span>
+      </div>
+
+      <div class="mic-toggles-row">
+        <label class="toggle-chip">
+          <input id="toggle-autostop" type="checkbox" checked>
+          <span>Auto-stop after speaking (1.0s word / 1.6s sentence)</span>
+        </label>
+        <label class="toggle-chip" title="On some laptops built-in AGC or noise suppression attenuates soft consonants">
+          <input id="toggle-raw-audio" type="checkbox">
+          <span>Advanced: disable browser processing</span>
+        </label>
+      </div>
+
+      <p id="mic-debug-settings" class="muted-text mic-debug-line">Applied constraints will appear after mic starts.</p>
     </div>
   </section>
 
-  <!-- Practice Interaction Card -->
-  <section class="card practice-card" aria-label="Audio recording and feedback workspace">
+  <!-- Centered Immersive Focus Workspace -->
+  <section class="glass-card practice-focus-card" aria-label="Pronunciation Practice Workspace">
+    <!-- Glass Pill Selectors -->
+    <div class="pill-selectors">
+      <div class="pill-field">
+        <label for="language">Language</label>
+        <select id="language" class="glass-select" aria-label="Select practice language"></select>
+      </div>
+      <div class="pill-field">
+        <label for="word">Phrase</label>
+        <select id="word" class="glass-select" aria-label="Select target phrase to practice"></select>
+      </div>
+      <div class="pill-field">
+        <label for="accent-select">Target Accent</label>
+        <select id="accent-select" class="glass-select" aria-label="Select target accent strictness">
+          <option value="standard" selected>Standard (strict)</option>
+          <option value="lenient">Lenient</option>
+          <option value="indian_english">Indian English accepted</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Huge Target Word & Listen Button -->
+    <div class="target-hero">
+      <span class="target-label">Speak clearly</span>
+      <h1 id="target-display" class="target-text">—</h1>
+      <button id="listen" class="btn btn-secondary btn-sm" type="button" aria-label="Listen to reference pronunciation">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span>Listen</span>
+      </button>
+    </div>
+
     <!-- Error Alert Banner -->
     <div id="error-banner" class="alert-banner hidden" role="alert" aria-live="assertive">
-      <div class="alert-icon" aria-hidden="true">⚠️</div>
+      <div class="alert-icon" aria-hidden="true">&#9888;&#65039;</div>
       <div class="alert-body">
         <strong id="error-title">Error</strong>
         <p id="error-desc"></p>
@@ -45,55 +108,79 @@
       <button id="error-close" class="btn-icon" aria-label="Close error message">&times;</button>
     </div>
 
+    <!-- Pre-Send Recorded WAV Playback Strip ("Hear what the system heard") -->
+    <div id="wav-playback-box" class="wav-playback-box hidden" aria-label="Recorded WAV playback and stats">
+      <button id="play-sent-wav" class="btn btn-secondary btn-sm" type="button" aria-label="Play back the exact 16 kHz WAV sent to the server">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>Play back</span>
+      </button>
+      <span id="sent-wav-stats" class="muted-text wav-stats-text">Duration: — | Peak: — | RMS: —</span>
+      <audio id="sent-wav-audio" class="hidden"></audio>
+    </div>
+
+    <!-- Fast Heard Text Pill (populated immediately when Whisper finishes) -->
+    <div id="heard-preview" class="heard-pill hidden" role="status" aria-live="polite">
+      <span class="heard-label">Heard:</span>
+      <strong id="heard-text-value">—</strong>
+    </div>
+
     <!-- 1. Ready State -->
     <div id="state-ready" class="flow-state">
       <div class="ready-cta">
-        <button id="record" class="btn-mic" type="button" aria-label="Start recording pronunciation">
-          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-            <line x1="12" y1="19" x2="12" y2="22"></line>
-            <line x1="8" y1="22" x2="16" y2="22"></line>
-          </svg>
-        </button>
-        <p class="cta-hint">Click microphone to start recording (up to 10s)</p>
+        <div class="mic-orb-shell">
+          <div class="mic-orb-halo" aria-hidden="true"></div>
+          <button id="record" class="btn-mic" type="button" aria-label="Start recording pronunciation">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <line x1="8" y1="22" x2="16" y2="22"></line>
+            </svg>
+          </button>
+        </div>
+        <p id="ready-hint" class="cta-hint">Tap the orb and speak naturally — auto-stops when you finish (up to 15s)</p>
       </div>
     </div>
 
-    <!-- 2. Listening State -->
+    <!-- 2. Listening State: Live Mic Orb + Radial Waveform Ring + VAD Countdown Ring -->
     <div id="state-listening" class="flow-state hidden">
-      <div class="listening-header">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span class="listening-label" role="status">Listening to your voice...</span>
-      </div>
+      <div class="listening-stage">
+        <div id="speech-indicator" class="listening-header">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="speech-status-label" class="listening-label" role="status">Listening...</span>
+        </div>
 
-      <div class="recording-visualizer">
-        <div class="timer-widget">
-          <svg class="progress-ring" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-            <circle class="ring-bg" cx="36" cy="36" r="30" stroke-width="4"></circle>
-            <circle id="timer-ring-fill" class="ring-fill" cx="36" cy="36" r="30" stroke-width="4"></circle>
+        <div class="orb-visualizer">
+          <div id="orb-bars" class="orb-radial-bars" aria-hidden="true"></div>
+          <svg class="orb-timer-ring" viewBox="0 0 72 72" aria-hidden="true">
+            <circle class="ring-bg" cx="36" cy="36" r="30" stroke-width="3.2"></circle>
+            <circle id="timer-ring-fill" class="ring-fill" cx="36" cy="36" r="30" stroke-width="3.2"></circle>
           </svg>
-          <span id="timer-text" class="timer-display" aria-label="Recording timer">0:00</span>
+          <div id="orb-live-core" class="orb-live-core">
+            <span id="timer-text" class="timer-display" aria-label="Recording timer">0:00</span>
+            <span id="timer-cap-label" class="timer-cap">/ 0:15</span>
+          </div>
         </div>
-        <div class="canvas-wrap">
-          <canvas id="waveform-canvas" width="400" height="72" aria-label="Live audio waveform visualizer"></canvas>
+
+        <div class="waveform-strip">
+          <canvas id="waveform-canvas" width="480" height="54" aria-label="Live audio waveform visualizer"></canvas>
         </div>
-      </div>
 
-      <div class="volume-meter-wrapper" aria-hidden="true">
-        <span class="meter-label">Volume:</span>
-        <div class="meter-bar">
-          <div id="volume-fill" class="meter-fill" style="width: 0%;"></div>
+        <div class="volume-meter-wrapper" aria-hidden="true">
+          <span class="meter-label">Level</span>
+          <div class="meter-bar">
+            <div id="volume-fill" class="meter-fill" style="width: 0%;"></div>
+          </div>
         </div>
-      </div>
 
-      <div id="quiet-warning" class="quiet-tip hidden" role="status" aria-live="polite">
-        <span>⚠️ Too quiet, please move closer to your microphone</span>
-      </div>
+        <div id="quiet-warning" class="quiet-tip hidden" role="status" aria-live="polite">
+          Too quiet — please move closer to your microphone
+        </div>
 
-      <div class="listening-actions">
-        <button id="stop" class="btn btn-danger" type="button" aria-label="Stop recording and assess pronunciation">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="stop" class="btn btn-danger btn-lg" type="button" aria-label="Stop recording and assess pronunciation">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="6" y="6" width="12" height="12" rx="2"></rect>
           </svg>
           <span>Stop &amp; Check</span>
@@ -101,22 +188,24 @@
       </div>
     </div>
 
-    <!-- 3. Checking State -->
+    <!-- 3. Checking State: Shrunk Orb Loader -->
     <div id="state-checking" class="flow-state hidden" role="status" aria-live="polite">
       <div class="checking-box">
-        <div class="spinner" aria-hidden="true"></div>
-        <h3 id="checking-title" class="checking-title">Checking your pronunciation...</h3>
+        <div class="checking-orb" aria-hidden="true">
+          <div class="spinner"></div>
+        </div>
+        <h2 id="checking-title" class="checking-title">Checking your pronunciation...</h2>
         <p id="checking-sub" class="checking-subtitle">Analyzing acoustic waveform against phonetic reference</p>
       </div>
     </div>
 
-    <!-- 4. Result State -->
+    <!-- 4. Result State: Glass Panel Slide-Up -->
     <div id="state-result" class="flow-state hidden" aria-label="Pronunciation assessment results">
       <div class="result-header">
         <div class="score-card">
           <div id="audio-quality-badge" class="audio-quality-pill hidden" aria-live="polite"></div>
           <div class="score-ring-wrap">
-            <svg class="score-ring" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+            <svg class="score-ring" width="132" height="132" viewBox="0 0 120 120" aria-hidden="true">
               <circle class="score-ring-bg" cx="60" cy="60" r="50" stroke-width="8"></circle>
               <circle id="score-ring-fill" class="score-ring-fill" cx="60" cy="60" r="50" stroke-width="8"></circle>
             </svg>
@@ -125,17 +214,17 @@
               <span class="score-denom">/ 100</span>
             </div>
           </div>
-          <h3 id="score-verdict" class="score-verdict">Good Effort!</h3>
+          <h2 id="score-verdict" class="score-verdict">Good Effort!</h2>
         </div>
       </div>
 
       <div class="breakdown-section">
-        <h4 class="section-title">Sound-by-Sound Analysis</h4>
+        <h3 class="section-title">Sound-by-Sound Analysis</h3>
         <div id="words-cards-container" class="words-cards-grid"></div>
       </div>
 
       <div class="feedback-section">
-        <h4 class="section-title">Coaching Advice</h4>
+        <h3 class="section-title">Coaching Advice</h3>
         <ul id="feedback-list" class="feedback-bullets"></ul>
       </div>
 
@@ -144,8 +233,8 @@
       </div>
 
       <div class="result-actions">
-        <button id="try-again" class="btn btn-primary" type="button" aria-label="Practice again">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="try-again" class="btn btn-primary btn-lg" type="button" aria-label="Practice again">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="1 4 1 10 7 10"></polyline>
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
@@ -154,19 +243,19 @@
       </div>
     </div>
 
-    <!-- Hidden compatibility elements -->
+    <!-- Screen-reader & compatibility hooks -->
     <div id="status" class="visually-hidden" aria-live="polite"></div>
     <pre id="result" class="visually-hidden"></pre>
   </section>
 
-  <!-- Quick History Widget -->
-  <section class="card history-card" aria-label="Recent practice attempts">
+  <!-- Recent Attempts Strip -->
+  <section class="glass-card history-card" aria-label="Recent practice attempts">
     <div class="history-header">
       <h3>Recent Attempts</h3>
       <a href="/progress" class="btn-text">View Full Dashboard &rarr;</a>
     </div>
     <div id="history-empty" class="history-empty">
-      <p>No practice attempts yet. Select a phrase above and record your voice to build your history!</p>
+      <p>No practice attempts yet. Select a phrase above and tap the orb to record.</p>
     </div>
     <div class="table-container">
       <table id="history-table" class="history-table hidden" aria-label="Recent attempts table">
@@ -186,6 +275,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="/static/js/vad.js"></script>
 <script src="/static/js/wav.js"></script>
 <script src="/static/js/waveform.js"></script>
 <script src="/static/js/practice.js"></script>

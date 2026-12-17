@@ -24,11 +24,57 @@ def _make_wav_bytes(duration_sec: float = 0.5, sr: int = 16000) -> bytes:
 
 
 def test_page_routes_return_200(client):
-    """Verify all front-end pages render successfully."""
+    """Verify all front-end pages and modular static assets render/load cleanly."""
     for path in ["/", "/practice", "/progress"]:
         res = client.get(path)
         assert res.status_code == 200
         assert b"Language Coach" in res.data
+        assert b"aurora-canvas" in res.data
+
+    home_res = client.get("/")
+    assert b"hero-try-orb" in home_res.data
+    assert b"Speak with" in home_res.data
+
+    practice_res = client.get("/practice")
+    assert b"orb-bars" in practice_res.data
+    assert b"wav.js" in practice_res.data
+
+    for asset in [
+        "/static/css/style.css",
+        "/static/js/theme.js",
+        "/static/js/background.js",
+        "/static/js/reveal.js",
+        "/static/js/home.js",
+        "/static/js/vad.js",
+        "/static/js/wav.js",
+        "/static/js/waveform.js",
+        "/static/js/practice.js",
+        "/static/js/progress.js",
+    ]:
+        res = client.get(asset)
+        assert res.status_code == 200
+
+
+def test_transcribe_fast_endpoint_returns_200(client, monkeypatch):
+    monkeypatch.setenv("USE_MOCK_ML", "1")
+    wav_bytes = _make_wav_bytes(duration_sec=0.5)
+    data = {
+        "text": "ship",
+        "language": "english",
+        "audio": (io.BytesIO(wav_bytes), "recording.wav", "audio/wav"),
+    }
+    res = client.post("/api/transcribe", data=data, content_type="multipart/form-data")
+    assert res.status_code == 200
+    j = res.get_json()
+    assert j["heard_text"] == "ship"
+    assert j["heard_match"] is True
+    assert "transcribe_sec" in j
+
+
+def test_progress_api_returns_list(client):
+    res = client.get("/api/progress")
+    assert res.status_code == 200
+    assert isinstance(res.get_json(), list)
 
 
 def test_404_page(client):
@@ -52,6 +98,7 @@ def test_assess_valid_wav_returns_200(client, monkeypatch):
     data = {
         "text": "water",
         "language": "english",
+        "accent": "indian_english",
         "audio": (io.BytesIO(wav_bytes), "recording.wav", "audio/wav"),
     }
 
@@ -62,8 +109,13 @@ def test_assess_valid_wav_returns_200(client, monkeypatch):
     assert "words" in json_data
     assert "feedback" in json_data
     assert "timing" in json_data
+    assert "audio_prep_sec" in json_data["timing"]
     assert "audio_quality" in json_data
+    assert json_data["audio_quality"]["ok"] is True
     assert json_data["audio_quality"]["usable"] is True
+    assert json_data["accent_mode"] == "indian_english"
+    assert "heard_text" in json_data
+    assert "scoring_method" in json_data
 
 
 def test_assess_rejects_too_quiet_recording(client):

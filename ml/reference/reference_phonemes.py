@@ -1,8 +1,8 @@
 """Expected phonemes for a target text. OWNER: Role 3.
 
-Features (R3-02, R3-03):
-- Fast sentence & word phonemization using singleton eSpeak NG backend.
-- LRU caching at the word level for sub-millisecond repeated lookups.
+Features (R3-02, R3-03, Phase 2 & Phase 3):
+- Whole-sentence batch phonemization in a single eSpeak NG call cached per (text, lang_code).
+- Alternative pronunciations for English: en-us and en-gb (best match wins).
 - Standardized symbol normalization (length marks, diphthongs, stress stripping).
 - Mock fallback: USE_MOCK_ML=1 splits text into letters.
 """
@@ -16,25 +16,35 @@ log = logging.getLogger(__name__)
 
 SUPPORTED = ["english", "hindi", "sanskrit", "french"]
 
-# espeak-ng language codes for phonemizer
 _LANG_MAP = {
     "english": "en-us",
     "hindi": "hi",
     "french": "fr-fr",
-    "sanskrit": "hi",  # placeholder until custom rule-based G2P
+    "sanskrit": "hi",
 }
 
+_VARIETIES_MAP = {
+    "english": ["en-us", "en-gb"],
+    "hindi": ["hi"],
+    "french": ["fr-fr"],
+    "sanskrit": ["hi"],
+}
+
+_BACKENDS: Dict[str, object] = {}
 _USE_MOCK = os.getenv("USE_MOCK_ML", "0") in ("1", "true", "True")
 
-# Singleton backend cache per language to avoid heavy re-initialization (saves ~3-4s per call)
-_BACKENDS: Dict[str, object] = {}
+
+def _is_mock_enabled() -> bool:
+    env_val = os.getenv("USE_MOCK_ML")
+    if env_val is not None:
+        return env_val in ("1", "true", "True")
+    return bool(_USE_MOCK)
 
 
 def _get_espeak_backend(lang_code: str):
     """Retrieve or initialize a persistent EspeakBackend singleton."""
     global _BACKENDS
     if lang_code not in _BACKENDS:
-        # Help phonemizer locate libespeak-ng on Windows
         espeak_lib = os.getenv("PHONEMIZER_ESPEAK_LIBRARY", "")
         if not espeak_lib:
             default_path = r"C:\Program Files\eSpeak NG\libespeak-ng.dll"
@@ -46,37 +56,26 @@ def _get_espeak_backend(lang_code: str):
     return _BACKENDS[lang_code]
 
 
-@functools.lru_cache(maxsize=2048)
-def _phonemize_word_cached(word: str, language: str) -> Tuple[str, ...]:
-    """Phonemize and normalize an individual word with LRU memory caching."""
-    lang_code = _LANG_MAP.get(language, "en-us")
+@functools.lru_cache(maxsize=4096)
+def _phonemize_cached(clean_text: str, lang_code: str) -> Tuple[str, ...]:
+    """Phonemize whole phrase in ONE eSpeak call and cache by (text, lang_code)."""
+    if not clean_text:
+        return ()
     backend = _get_espeak_backend(lang_code)
-    raw = backend.phonemize([word], strip=True)[0]
+    raw = backend.phonemize([clean_text], strip=True)[0]
     return tuple(normalize_phonemes(raw))
 
 
-def _phonemize_real(text: str, language: str) -> List[str]:
-    """Phonemize arbitrary text using cached word lookups or single batch execution."""
-    words = text.strip().split()
+@functools.lru_cache(maxsize=4096)
+def _phonemize_sentence_words_cached(clean_text: str, lang_code: str) -> Tuple[Tuple[str, ...], ...]:
+    """Phonemize all words of a sentence in a single eSpeak batch call (with spaces preserving word boundaries)."""
+    words = clean_text.split()
     if not words:
-        return []
-
-    # Fast path for single word: use word-level LRU cache
-    if len(words) == 1:
-        return list(_phonemize_word_cached(words[0].lower(), language))
-
-    # Multi-word sentence: phonemize in one batch if any words are missing from cache
-    result: List[str] = []
-    lang_code = _LANG_MAP.get(language, "en-us")
+        return ()
     backend = _get_espeak_backend(lang_code)
-
-    # Perform a single batch call for all words to maximize speed
+    # Use punctuation/word-level list in ONE call if multi-word
     raw_list = backend.phonemize(words, strip=True)
-    for w, raw in zip(words, raw_list):
-        norm = normalize_phonemes(raw)
-        result.extend(norm)
-
-    return result
+    return tuple(tuple(normalize_phonemes(raw)) for raw in raw_list)
 
 
 def _phonemize_mock(text: str) -> List[str]:
@@ -84,18 +83,71 @@ def _phonemize_mock(text: str) -> List[str]:
     return [c for c in text.lower() if not c.isspace()]
 
 
-def get_reference_phonemes(text: str, language: str) -> List[str]:
+def get_reference_phonemes(text: str, language: str, variety: str = "") -> List[str]:
     """Return expected phoneme list for *text* in *language*.
 
-    Uses the mock when USE_MOCK_ML=1, otherwise calls the optimized
-    phonemizer + eSpeak NG pipeline with symbol normalization.
+    Uses mock when USE_MOCK_ML=1; otherwise uses whole-phrase LRU-cached eSpeak NG.
     """
+    language = language.lower().strip()
     if language not in SUPPORTED:
         raise ValueError(f"Unsupported language: {language}")
 
-    # Check environment variable dynamically
-    use_mock = os.getenv("USE_MOCK_ML", "0") in ("1", "true", "True")
-    if use_mock:
+    if _is_mock_enabled():
         return _phonemize_mock(text)
 
-    return _phonemize_real(text, language)
+    lang_code = variety or _LANG_MAP.get(language, "en-us")
+    clean = " ".join(text.strip().lower().split())
+    if not clean:
+        return []
+
+    if " " not in clean:
+        return list(_phonemize_cached(clean, lang_code))
+
+    per_word = _phonemize_sentence_words_cached(clean, lang_code)
+    merged: List[str] = []
+    for wp in per_word:
+        merged.extend(wp)
+    return merged
+
+
+def get_reference_phonemes_per_word(
+    text: str, language: str, variety: str = ""
+) -> List[List[str]]:
+    """Return per-word expected phonemes via one cached batch call."""
+    language = language.lower().strip()
+    if language not in SUPPORTED:
+        raise ValueError(f"Unsupported language: {language}")
+
+    words = text.strip().split()
+    if not words:
+        return []
+
+    if _is_mock_enabled():
+        return [_phonemize_mock(w) for w in words]
+
+    lang_code = variety or _LANG_MAP.get(language, "en-us")
+    clean = " ".join(w.lower() for w in words)
+    per_word = _phonemize_sentence_words_cached(clean, lang_code)
+    return [list(wp) for wp in per_word]
+
+
+def get_reference_alternatives(text: str, language: str) -> List[Tuple[str, List[List[str]]]]:
+    """Return alternative reference pronunciations per language (e.g. en-us and en-gb)."""
+    language = language.lower().strip()
+    if language not in SUPPORTED:
+        raise ValueError(f"Unsupported language: {language}")
+
+    if _is_mock_enabled():
+        words = text.strip().split()
+        return [("mock", [_phonemize_mock(w) for w in words])]
+
+    varieties = _VARIETIES_MAP.get(language, [_LANG_MAP.get(language, "en-us")])
+    alts: List[Tuple[str, List[List[str]]]] = []
+    seen = set()
+    for var in varieties:
+        per_word = get_reference_phonemes_per_word(text, language, variety=var)
+        sig = tuple(tuple(w) for w in per_word)
+        if sig not in seen:
+            seen.add(sig)
+            alts.append((var, per_word))
+    return alts

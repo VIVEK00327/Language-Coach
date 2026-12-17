@@ -4,9 +4,12 @@
 
 {% block content %}
 <div class="error-page">
-  <div class="error-code">404</div>
-  <p class="error-message">Page not found</p>
-  <p class="error-hint">The page you're looking for doesn't exist or has been moved. Let's get you back on track.</p>
-  <a href="/" class="btn btn-primary btn-lg">Back to Home</a>
+  <div class="error-code gradient-text">404</div>
+  <h1 class="error-message">Page not found</h1>
+  <p class="error-hint">The route you requested doesn't exist or has been moved. Return to the studio or explore supported languages.</p>
+  <div class="hero-actions" style="margin-bottom:0">
+    <a href="/" class="btn btn-primary btn-lg">Back to Home</a>
+    <a href="/practice" class="btn btn-ghost btn-lg">Open Practice</a>
+  </div>
 </div>
 {% endblock %}

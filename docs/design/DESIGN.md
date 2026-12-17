@@ -1,102 +1,61 @@
 # Language Coach — Design System Specification
 
-This specification documents the visual design tokens, glassmorphic surfaces, color palettes, UI components, and accessibility standards implemented in `app/static/css/style.css`.
+This specification documents the original **Liquid Glass & Cinematic Aurora** design system implemented in `app/static/css/style.css` and driven by `app/static/js/background.js`, `reveal.js`, and `theme.js`.
 
 ---
 
-## 1. Visual Design Philosophy
+## 1. Visual Philosophy & Typography
 
-- **Aesthetic:** Modern, calm, premium SaaS appearance inspired by high-end educational software.
-- **Surface Elevation:** Translucent glassmorphism cards (`backdrop-filter: blur(16px)`), subtle layered borders, and soft glowing drop shadows.
-- **Ambient Lighting:** Subtle radial gradients (`var(--bg-gradient)`) creating atmospheric depth behind UI components.
-- **Typography:** Modern clean system font stack supporting Latin, Devanagari (Hindi/Sanskrit), and European diacritics without external font CDNs:
-  ```css
-  --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
-    "Nirmala UI", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
-  ```
-
----
-
-## 2. Color Palette & Design Tokens
-
-### Accent Palette
-- **Primary Violet:** `#7c3aed` (`--accent-1`)
-- **Vibrant Pink:** `#ec4899` (`--accent-2`)
-- **Bright Cyan:** `#06b6d4` (`--accent-3`)
-- **Primary Gradient:** `linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #06b6d4 100%)`
-- **Reverse Gradient:** `linear-gradient(135deg, #06b6d4 0%, #ec4899 50%, #7c3aed 100%)`
-
-### Semantic Feedback Tokens
-- **Success (Green):** `#10b981` (Light) / `#34d399` (Dark) &rarr; Score $\ge 70\%$, matched phonemes.
-- **Warning (Amber):** `#f59e0b` (Light) / `#fbbf24` (Dark) &rarr; Score $40\%\le x < 70\%$, quiet mic warning.
-- **Danger (Red):** `#ef4444` (Light) / `#f87171` (Dark) &rarr; Score $< 40\%$, substituted/missing phonemes, stop button.
+- **Aesthetic:** Deep near-black cinematic atmosphere in dark mode (`#06050c`), soft airy pastel aurora in light mode (`#f5f3fc`), layered translucent liquid glass surfaces, and subtle voice-reactive aurora waves.
+- **Zero External Fonts / CDNs:** All fonts, icons (inline SVG), styles, and canvas effects execute 100% offline.
+- **Typography Tokens:**
+  - `--font-sans`: `-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Nirmala UI", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif` (ensures crisp Latin + Hindi/Sanskrit Devanagari rendering).
+  - `--font-serif`: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` (italic serif `.serif-accent` used for emphasised hero and heading words).
+  - `--font-mono`: `ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace` (IPA phoneme chips).
+  - **Display Scale:** Hero headline scales fluidly via `clamp(3rem, 7vw, 6.75rem)` with `-0.045em` tight tracking.
 
 ---
 
-## 3. Light vs. Dark Theme Variables
+## 2. Color Palette & Theme Tokens
 
-The application supports instant theme switching. A synchronous inline script in `<head>` applies the `data-theme` attribute before the first paint to eliminate Flash of Unstyled Theme (FOUT):
+Defined cleanly as CSS variables on `:root` (Light) and `[data-theme="dark"]` (Dark):
 
-| CSS Variable | Light Theme (`:root`) | Dark Theme (`[data-theme="dark"]`) |
-|---|---|---|
-| `--bg-body` | `#f4f1fa` | `#0c0a16` |
-| `--glass-bg` | `rgba(255, 255, 255, 0.65)` | `rgba(22, 18, 40, 0.70)` |
-| `--glass-border` | `rgba(255, 255, 255, 0.45)` | `rgba(255, 255, 255, 0.08)` |
-| `--surface` | `#ffffff` | `#1a1530` |
-| `--surface-subtle` | `#f5f3ff` | `#221d3a` |
-| `--surface-border` | `#e5e1f0` | `#2e2850` |
-| `--text-primary` | `#1e1b2e` | `#f0eef8` |
-| `--text-secondary` | `#4a4564` | `#c4bfdb` |
-| `--text-muted` | `#7c7893` | `#8d87a8` |
-| `--primary` | `#7c3aed` | `#a78bfa` |
-| `--accent-glow` | `rgba(124, 58, 237, 0.25)` | `rgba(167, 139, 250, 0.30)` |
+| CSS Variable | Light Theme (`:root`) | Dark Theme (`[data-theme="dark"]`) | Purpose |
+|---|---|---|---|
+| `--bg-body` | `#f5f3fc` | `#06050c` | Base canvas background |
+| `--accent-violet` | `#7c3aed` | `#7c3aed` | Primary violet glow |
+| `--accent-pink` | `#ec4899` | `#ec4899` | Secondary pink aurora ribbon |
+| `--accent-cyan` | `#06b6d4` | `#06b6d4` | Cyan acoustic highlight |
+| `--glass-bg` | `rgba(255, 255, 255, 0.68)` | `rgba(17, 14, 30, 0.56)` | Liquid glass fill |
+| `--glass-border` | `rgba(124, 58, 237, 0.14)` | `rgba(255, 255, 255, 0.10)` | Outer frosted edge |
+| `--glass-highlight` | `rgba(255, 255, 255, 0.92)` | `rgba(255, 255, 255, 0.14)` | 1px inner top highlight |
+| `--nav-bg` | `rgba(248, 247, 254, 0.55)` | `rgba(8, 6, 16, 0.42)` | Sticky navbar before scroll |
+| `--nav-bg-scrolled` | `rgba(248, 247, 254, 0.88)` | `rgba(8, 6, 16, 0.84)` | Sticky navbar after scroll |
+| `--text-primary` | `#141124` | `#f6f4ff` | AA high-contrast primary text |
+| `--text-secondary` | `#3b3556` | `#d1cbe8` | Body copy & subheadings |
+| `--text-muted` | `#5d567d` | `#9c94be` | Metadata & labels |
 
----
-
-## 4. Reusable UI Components
-
-### 1. Glass Cards (`.card`, `.glass-card`)
-- Backdrop blur: `16px`.
-- Border radius: `24px` (`--radius-lg`).
-- Subtle 1px translucent border with soft elevation shadow.
-
-### 2. Buttons (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`)
-- Border radius: `9999px` (pill shape).
-- Primary button features gradient background with soft glow hover elevation (`transform: translateY(-1px)`).
-- Secondary button features translucent glass surface with subtle border.
-
-### 3. Microphone Action Button (`.btn-mic`)
-- 96px circular trigger with vibrant gradient fill.
-- Ambient radial pulse box-shadow.
-- Scales to `1.06` on hover.
-
-### 4. Phonetic Sound Chips (`.phone-chip`)
-- Monospace font (`monospace`) for precise IPA glyph rendering.
-- Correct sound: `.chip-correct` &rarr; translucent green background with green border.
-- Substituted sound: `.chip-wrong` &rarr; translucent red background displaying `/expected/ → /spoken/`.
-- Low-confidence sound (`confidence < 0.50`): `.chip-unsure` &rarr; muted grey chip (`--surface-subtle`, `--text-muted`) excluded from negative feedback.
-
-### 5. Audio Quality Pill (`.audio-quality-pill`)
-- Displayed above word breakdown cards using `aria-live="polite"`.
-- `.quality-good` (green) for clean recordings (`"Sounded clear"`); `.quality-warn` (amber) for mild background noise or warnings.
-
-### 6. Circular Score Ring (`.score-ring`)
-- SVG 120px ring with animated `stroke-dashoffset` transition (`0.8s cubic-bezier(0.4, 0, 0.2, 1)`).
-- Dynamically colored: Green ($\ge 70\%$), Amber ($40\text{--}69\%$), Red ($< 40\%$).
+Pre-paint inline script in `base.html` reads `localStorage.getItem('lc-theme')` (defaulting to dark or OS preference) before first paint to prevent theme flashing.
 
 ---
 
-## 5. Accessibility & Motion Guidelines
+## 3. Motion, Canvas & Performance Engineering
 
-- **Focus Outlines:** Custom focus ring (`0 0 0 3px rgba(124,58,237,0.35)`) on all interactive buttons and dropdowns.
-- **ARIA Live Regions:** Screen-reader announcements on recording status (`aria-live="polite"` on `#status`) and error banners (`role="alert"`).
-- **Reduced Motion Compliance:** Respects user's operating system preferences:
-  ```css
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-  ```
+- **Shared Signature Easing:** `--ease: cubic-bezier(.22, 1, .36, 1)`.
+- **Composited Properties Only:** Reveals and interactive lifts animate `transform` and `opacity` (plus initial headline blur fade), avoiding layout-thrashing properties.
+- **Headline Stagger (`reveal.js`):** `[data-reveal-words]` headlines reveal word-by-word with a `60 ms` stagger while preserving full `aria-label` text for screen readers.
+- **Scroll Choreography:** `IntersectionObserver` fades up `[data-reveal]` blocks; top `#scroll-progress` scales smoothly with `scaleX(...)`.
+- **Aurora + Sound-Wave Canvas (`background.js`):**
+  - Renders layered moving radial aurora blobs and 3 flowing sine ribbons (`backdrop` video layer supported optionally via `static/video/hero.mp4`).
+  - **Voice-Reactive API:** `window.LanguageCoachBg.setEnergy(level)` boosts ribbon amplitude and aurora glow dynamically when using either the Home *"Try voice wave"* orb or the Practice Studio microphone.
+  - **Laptop & Mobile Efficiency:** Caps `devicePixelRatio` at `1.5`, lowers blob/ribbon complexity below `768px`, and pauses `requestAnimationFrame` whenever `document.hidden` or scrolled off-screen.
+- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` immediately shows all reveal elements statically and renders a non-animated static frame.
+
+---
+
+## 4. Key Components
+
+- **Liquid Glass Cards (`.glass-card`):** `backdrop-filter: blur(20px) saturate(165%)`, inner 1px highlight (`inset 0 1px 0 var(--glass-highlight)`), soft layered shadows.
+- **Pill Buttons with Shine Sweep (`.btn`):** Translucent or gradient pill shapes featuring a diagonal CSS `::after` light sweep (`transform: translateX`) and subtle hover lift.
+- **Practice Mic Orb & Radial Ring (`practice.html` / `waveform.js`):** Centered glowing orb surrounded by 28–40 radial frequency bars and a 10s SVG countdown ring; morphs into a shrinking spinner orb during `Checking`, followed by a slide-up glass results panel with count-up score ring.
+- **Phonetic Sound Chips (`.phone-chip`):** `.chip-correct` (green), `.chip-wrong` (red substitution `/expected/ -> /spoken/`), and `.chip-unsure` (neutral grey for confidence `< 0.50`).

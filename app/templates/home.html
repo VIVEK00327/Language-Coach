@@ -1,171 +1,235 @@
 {% extends "base.html" %}
 
-{% block title %}Language Coach — Master Pronunciation with Sound-by-Sound AI{% endblock %}
+{% block title %}Language Coach — Speak with confidence in any language{% endblock %}
 
 {% block content %}
 <div class="home-container">
-  <!-- 1. Hero Section -->
-  <section class="hero-section">
-    <div class="hero-badge">
-      <span class="badge-dot"></span>
-      <span>Next-Generation Speech Phonetics</span>
+  <!-- 1. Full-Screen Cinematic Hero -->
+  <section class="hero-fullscreen" aria-label="Introduction">
+    <div class="hero-badge" data-reveal>
+      <span class="badge-dot" aria-hidden="true"></span>
+      <span>Phoneme-Level Speech Coaching &bull; Local CPU</span>
     </div>
 
-    <h1 class="hero-title">
-      Speak with confidence<br>
-      <span class="gradient-text">in any language.</span>
+    <h1 class="hero-title" data-reveal-words>
+      Speak with <em class="serif-accent gradient-text">confidence</em> in any language
     </h1>
 
-    <p class="hero-subtitle">
-      Master native-like articulation with phone-by-phone AI feedback. Powered by local acoustic models, weighted phonetic distance, and zero cloud dependencies.
+    <p class="hero-subtitle" data-reveal data-reveal-delay="180">
+      Hear how your voice aligns sound by sound. Local acoustic decoding turns spoken speech into IPA phonemes so you can spot subtle swaps instantly—with zero cloud uploads.
     </p>
 
-    <div class="hero-actions">
+    <div class="hero-actions" data-reveal data-reveal-delay="260">
       <a href="/practice" class="btn btn-primary btn-lg">
-        <span>Start Practicing</span>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span>Start practicing</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
         </svg>
       </a>
-      <a href="#how-it-works" class="btn btn-secondary btn-lg">
-        <span>See How It Works</span>
+
+      <a href="#how-it-works" class="btn btn-ghost btn-lg">
+        <span>See how it works</span>
       </a>
+
+      <button id="hero-try-orb" class="try-orb-btn" type="button" aria-pressed="false" aria-label="Try live voice-reactive background waves">
+        <span id="hero-try-core" class="try-orb-core" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          </svg>
+        </span>
+        <span id="hero-try-label">Try voice wave</span>
+      </button>
     </div>
 
-    <!-- Decorative Animated Waveform -->
-    <div class="hero-waveform-card" aria-hidden="true">
-      <svg class="hero-wave-svg" viewBox="0 0 800 160" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.8"/>
-            <stop offset="50%" stop-color="#ec4899" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.8"/>
-          </linearGradient>
-        </defs>
-        <path class="wave-path wave-1" d="M0,80 C100,20 200,140 300,80 C400,20 500,140 600,80 C700,20 800,140 900,80 L900,160 L0,160Z" fill="url(#waveGrad)" opacity="0.15"></path>
-        <path class="wave-path wave-2" d="M0,80 C150,140 250,20 400,80 C550,140 650,20 800,80 L800,160 L0,160Z" fill="url(#waveGrad)" opacity="0.25"></path>
-        <path class="wave-stroke" d="M0,80 C50,30 100,130 150,80 C200,30 250,130 300,80 C350,30 400,130 450,80 C500,30 550,130 600,80 C650,30 700,130 750,80 C800,30 850,130 900,80" fill="none" stroke="url(#waveGrad)" stroke-width="3"></path>
-      </svg>
-      <div class="waveform-overlay-chips">
-        <span class="chip-sample chip-green">/ʃ/ matched</span>
-        <span class="chip-sample chip-blue">16 kHz mono PCM</span>
-        <span class="chip-sample chip-amber">/s/ ➔ /ʃ/ detected</span>
+    <p id="hero-try-hint" class="try-orb-hint" aria-live="polite"></p>
+
+    <!-- Live Interactive Sample Card -->
+    <div class="glass-card hero-demo-card" data-reveal data-reveal-delay="340" aria-label="Sample pronunciation breakdown for the word ship">
+      <div class="demo-word-block">
+        <span class="demo-eyebrow">Sample Analysis</span>
+        <span class="demo-target">ship</span>
+        <span class="demo-ipa">/ʃ ɪ p/</span>
+      </div>
+
+      <div class="demo-center">
+        <div id="hero-demo-bars" class="demo-bars" aria-hidden="true">
+          <span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span>
+          <span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span>
+          <span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span>
+          <span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span><span class="demo-bar"></span>
+        </div>
+        <div class="demo-chips">
+          <span class="phone-chip chip-wrong">/ʃ/ <span class="chip-arrow" aria-hidden="true">&rarr;</span> /s/</span>
+          <span class="phone-chip chip-correct">/ɪ/</span>
+          <span class="phone-chip chip-correct">/p/</span>
+        </div>
+      </div>
+
+      <div class="demo-score-wrap" aria-label="Example weighted score 83 percent">
+        <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+          <circle class="demo-ring-bg" cx="42" cy="42" r="36" stroke-width="6"></circle>
+          <circle class="demo-ring-fill" cx="42" cy="42" r="36" stroke-width="6"></circle>
+        </svg>
+        <span class="demo-score-val">83</span>
       </div>
     </div>
   </section>
 
   <!-- 2. Language Cards -->
   <section class="languages-section" aria-labelledby="languages-heading">
-    <div class="section-header">
-      <h2 id="languages-heading" class="section-heading">Supported Languages</h2>
-      <p class="section-subheading">Targeted curriculums focused on the exact phonetic contrasts that challenge foreign learners.</p>
+    <div class="section-header" data-reveal>
+      <span class="section-eyebrow">Four Curated Curriculums</span>
+      <h2 id="languages-heading" class="section-heading">Practice in the script it lives in</h2>
+      <p class="section-subheading">Select a language to launch targeted beginner, intermediate, and advanced phrases.</p>
     </div>
 
     <div class="languages-grid">
-      <article class="lang-card">
+      <article class="glass-card lang-card" data-reveal data-reveal-delay="0">
         <div class="lang-card-header">
-          <div class="lang-script-badge">English</div>
-          <span class="lang-tag">22 Practice Items</span>
+          <span class="lang-script-badge">English</span>
+          <span class="lang-tag">en-US</span>
         </div>
-        <div class="lang-greeting" lang="en">"Hello"</div>
-        <p class="lang-desc">
-          Focus on sibilants, dental fricatives, and fluid vowel distinctions (<strong>/θ/, /ð/, /ʃ/, /v/, /w/</strong>).
-        </p>
+        <div class="lang-greeting" lang="en">Hello</div>
+        <p class="lang-desc">Train postalveolar fricatives, dental consonants, and vowel contrasts (<strong>/ʃ/, /θ/, /ð/, /v/, /w/</strong>).</p>
         <div class="lang-footer">
           <a href="/practice?lang=english" class="btn-text">
             <span>Practice English</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
         </div>
       </article>
 
-      <article class="lang-card">
+      <article class="glass-card lang-card" data-reveal data-reveal-delay="80">
         <div class="lang-card-header">
-          <div class="lang-script-badge">हिन्दी</div>
-          <span class="lang-tag">22 Practice Items</span>
+          <span class="lang-script-badge">हिन्दी</span>
+          <span class="lang-tag">hi</span>
         </div>
-        <div class="lang-greeting devanagari" lang="hi">"नमस्ते"</div>
-        <p class="lang-desc">
-          Master retroflex vs. dental articulation and aspirated plosives (<strong>ट, ठ, ड, ढ, ड़, ख, घ, झ, भ</strong>).
-        </p>
+        <div class="lang-greeting devanagari" lang="hi">नमस्ते</div>
+        <p class="lang-desc">Distinguish retroflex vs. dental stops and aspirated consonants (<strong>ट, ठ, ड, ढ, ख, घ</strong>).</p>
         <div class="lang-footer">
           <a href="/practice?lang=hindi" class="btn-text">
             <span>Practice Hindi</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
         </div>
       </article>
 
-      <article class="lang-card">
+      <article class="glass-card lang-card" data-reveal data-reveal-delay="160">
         <div class="lang-card-header">
-          <div class="lang-script-badge">संस्कृतम्</div>
-          <span class="lang-tag">22 Practice Items</span>
+          <span class="lang-script-badge">संस्कृतम्</span>
+          <span class="lang-tag">sa</span>
         </div>
-        <div class="lang-greeting devanagari" lang="sa">"नमो नमः"</div>
-        <p class="lang-desc">
-          Authentic classical chanting phonetics: visarga (<strong>ः</strong>), anusvara (<strong>ं</strong>), and vowel lengths (<strong>ह्रस्व/दीर्घ</strong>).
-        </p>
+        <div class="lang-greeting devanagari" lang="sa">नमः</div>
+        <p class="lang-desc">Sharpen classical chanting clarity: visarga (<strong>ः</strong>), anusvara (<strong>ं</strong>), and vowel lengths.</p>
         <div class="lang-footer">
           <a href="/practice?lang=sanskrit" class="btn-text">
             <span>Practice Sanskrit</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
         </div>
       </article>
 
-      <article class="lang-card">
+      <article class="glass-card lang-card" data-reveal data-reveal-delay="240">
         <div class="lang-card-header">
-          <div class="lang-script-badge">Français</div>
-          <span class="lang-tag">22 Practice Items</span>
+          <span class="lang-script-badge">Français</span>
+          <span class="lang-tag">fr-FR</span>
         </div>
-        <div class="lang-greeting" lang="fr">"Bonjour"</div>
-        <p class="lang-desc">
-          Conquer nasal vowels (<strong>an, in, on, un</strong>) and the French uvular fricative (<strong>/ʁ/</strong>).
-        </p>
+        <div class="lang-greeting" lang="fr">Bonjour</div>
+        <p class="lang-desc">Refine nasal vowels (<strong>an, in, on, un</strong>) and the voiced uvular fricative (<strong>/ʁ/</strong>).</p>
         <div class="lang-footer">
           <a href="/practice?lang=french" class="btn-text">
             <span>Practice French</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- 3. How It Works -->
+  <!-- 3. How It Works (3 Steps with Large Numerals) -->
   <section id="how-it-works" class="how-section" aria-labelledby="how-heading">
-    <div class="section-header">
-      <h2 id="how-heading" class="section-heading">How It Works</h2>
-      <p class="section-subheading">A diagnostic approach designed around how the human vocal tract learns.</p>
+    <div class="section-header" data-reveal>
+      <span class="section-eyebrow">Acoustic Pipeline</span>
+      <h2 id="how-heading" class="section-heading">How it works in three <em class="serif-accent">clear</em> steps</h2>
+      <p class="section-subheading">Built from browser Web Audio capture to local CPU phoneme alignment.</p>
     </div>
 
     <div class="steps-grid">
-      <div class="step-card">
-        <div class="step-number">1</div>
+      <article class="glass-card step-card" data-reveal data-reveal-delay="0">
+        <span class="step-numeral gradient-text" aria-hidden="true">01</span>
         <h3 class="step-title">Select &amp; Listen</h3>
-        <p class="step-desc">Pick a phrase from beginner to advanced tiers. Use the integrated native speech synthesis to internalize the target sound.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-number">2</div>
-        <h3 class="step-title">Record with Live Waveform</h3>
-        <p class="step-desc">Speak naturally into your microphone. Watch real-time acoustic waveforms and volume meters. Converted locally to 16 kHz WAV.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-number">3</div>
-        <h3 class="step-title">Sound-by-Sound Feedback</h3>
-        <p class="step-desc">Get an overall score (0–100) and color-coded phonetic chips pinpointing exactly where your pronunciation hit or missed.</p>
-      </div>
+        <p class="step-desc">Pick a word or short phrase from our curated lists and hear the target pronunciation with browser speech synthesis.</p>
+      </article>
+
+      <article class="glass-card step-card" data-reveal data-reveal-delay="100">
+        <span class="step-numeral gradient-text" aria-hidden="true">02</span>
+        <h3 class="step-title">Capture &amp; Resample</h3>
+        <p class="step-desc">Speak into the reactive mic orb. Browser audio strips initial button clicks and encodes clean 16 kHz mono WAV.</p>
+      </article>
+
+      <article class="glass-card step-card" data-reveal data-reveal-delay="200">
+        <span class="step-numeral gradient-text" aria-hidden="true">03</span>
+        <h3 class="step-title">Align &amp; Coach</h3>
+        <p class="step-desc">Pretrained wav2vec 2.0 decodes spoken IPA on CPU, weighted edit distance grades each phone, and tips show what to adjust.</p>
+      </article>
     </div>
   </section>
 
-  <!-- 4. Bottom CTA -->
-  <section class="cta-banner-card">
+  <!-- 4. Feature Row -->
+  <section class="features-section" aria-labelledby="features-heading">
+    <div class="section-header" data-reveal>
+      <span class="section-eyebrow">Engineering Focus</span>
+      <h2 id="features-heading" class="section-heading">Designed for clarity, not guesswork</h2>
+    </div>
+
+    <div class="features-grid">
+      <article class="glass-card feature-tile" data-reveal data-reveal-delay="0">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2"></path><path d="M6 8v8"></path><path d="M10 4v16"></path><path d="M14 7v10"></path><path d="M18 9v6"></path><path d="M22 12h-2"></path></svg>
+        </div>
+        <h3 class="feature-title">Phoneme-level feedback</h3>
+        <p class="feature-desc">Color-coded chips separate matched sounds, substitutions, and low-confidence unsure phones.</p>
+      </article>
+
+      <article class="glass-card feature-tile" data-reveal data-reveal-delay="80">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+        </div>
+        <h3 class="feature-title">Live voice meter</h3>
+        <p class="feature-desc">Radial bars, loudness checks, and pre-scoring quality screening catch quiet or clipped takes early.</p>
+      </article>
+
+      <article class="glass-card feature-tile" data-reveal data-reveal-delay="160">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+        <h3 class="feature-title">Progress tracking</h3>
+        <p class="feature-desc">Every practice session logs directly to local SQLite and plots your trend over time.</p>
+      </article>
+
+      <article class="glass-card feature-tile" data-reveal data-reveal-delay="240">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h3 class="feature-title">Private and local</h3>
+        <p class="feature-desc">Models execute on your own laptop CPU; temporary WAV uploads are deleted right after scoring.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 5. Bottom CTA -->
+  <section class="glass-card cta-banner-card" data-reveal>
     <div class="cta-content">
-      <h2>Ready to improve your pronunciation?</h2>
-      <p>Jump right into the practice studio. No login or cloud setup needed.</p>
-      <a href="/practice" class="btn btn-primary btn-lg">Launch Practice Studio</a>
+      <h2>Step into the <em class="serif-accent gradient-text">focus</em> studio</h2>
+      <p>Select a language, listen to the reference, and see every sound in your speech.</p>
+      <a href="/practice" class="btn btn-primary btn-lg">Open Practice Studio</a>
     </div>
   </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/home.js"></script>
 {% endblock %}

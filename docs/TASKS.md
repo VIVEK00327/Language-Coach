@@ -38,7 +38,7 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 |---|---|---|---|---|
 | R2-01 | Learn: waveform, 16 kHz, spectrogram/MFCC, phonemes, wav2vec2 vs Whisper; run repo with mock | W1 | - | DONE (2026-11-26) |
 | R2-02 | `ml/speech/audio_utils.py`: load at 16 kHz, trim silence, normalise | W1 | - | DONE (2026-11-26) |
-| R2-03 | Try Whisper tiny/base on 5 own recordings; note speed + accuracy | W1 | R2-02 | TODO |
+| R2-03 | Try Whisper tiny/base on 5 own recordings; note speed + accuracy | W1 | R2-02 | DONE (2026-12-16) |
 | R2-04 | Real `recognize_phonemes` for English with a pretrained phoneme model on CPU; mock stays as fallback (`USE_MOCK_ML=1`) | W2 | R2-02 | DONE (2026-11-27) |
 | R2-05 | Compare candidate models on speed/accuracy; record result in PRD section 9 | W2 | R2-04 | TODO |
 | R2-06 | Robustness: noise, short clips, silence, different mics; load model once and cache on CPU | W3 | R2-04 | DONE (2026-11-27) |
@@ -70,6 +70,8 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 | R4-07 | Mobile-friendly layout; errors (mic blocked, empty recording); API tests | W4 | R4-05 | DONE (2026-11-27) |
 | R4-08 | Progress dashboard with canvas charts; modular client JS; 404 page; full design system port | W4 | R4-06 | DONE (2026-11-28) |
 | R4-09 | (Dec+) Practice activities, levels, daily set; optional login; polish | Dec-Feb | R4-08 | TODO |
+| R4-10 | Cinematic liquid-glass redesign (aurora + voice-reactive canvas, hero wave orb, radial practice orb, count-up progress UI, legacy cleanup) | Dec | R4-08 | DONE (2026-12-04) |
+| R4-11 | Mic setup panel, 2-step calibration test, pre-send WAV playback, client VAD auto-stop (1.0s/1.6s, 300ms pre-roll), fast /api/transcribe preview, decisive chips & accent selector | Dec | R4-10 | DONE (2026-12-16) |
 
 ## R5: Data, evaluation, report
 | ID | Task | Week | Needs | Status |

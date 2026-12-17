@@ -1,26 +1,42 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AI-Based Multilingual Pronunciation Learning System with sound-by-sound feedback.">
+  <meta name="description" content="Language Coach — AI-based multilingual pronunciation coach with sound-by-sound IPA feedback running locally on CPU.">
   <title>{% block title %}Language Coach{% endblock %}</title>
 
-  <!-- Prevent flash of wrong theme (runs before CSS) -->
+  <!-- Prevent flash of wrong theme before first paint -->
   <script>
-    (function(){try{var t=localStorage.getItem('lc-theme');var th=t||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',th)}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('lc-theme');var th=t||(window.matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',th)}catch(e){}})();
   </script>
 
   <link rel="stylesheet" href="/static/css/style.css">
   {% block head %}{% endblock %}
 </head>
-<body>
-  <!-- Sticky Glass Navigation -->
-  <header class="navbar">
+<body class="{% block body_class %}{% endblock %}">
+  <!-- Top scroll progress indicator -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Optional offline video background layer (used only if static/video/hero.mp4 exists) -->
+  {% if has_hero_video %}
+  <div class="bg-video-layer" aria-hidden="true">
+    <video autoplay muted loop playsinline preload="metadata">
+      <source src="/static/video/hero.mp4" type="video/mp4">
+    </video>
+  </div>
+  {% endif %}
+
+  <!-- Canvas aurora + voice-reactive sound-wave ribbons -->
+  <canvas id="aurora-canvas" class="aurora-canvas" aria-hidden="true"></canvas>
+  <div class="aurora-vignette" aria-hidden="true"></div>
+
+  <!-- Liquid-glass navigation bar -->
+  <header id="navbar" class="navbar">
     <div class="nav-container">
       <a href="/" class="nav-brand" aria-label="Language Coach Home">
         <span class="brand-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="22"></line>
@@ -37,20 +53,23 @@
       </nav>
 
       <div class="nav-actions">
-        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle dark and light theme" title="Toggle theme">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
             <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
             <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
+
+        <a href="/practice" class="btn btn-primary btn-sm nav-cta">Start practicing</a>
+
         <button id="mobile-toggle" class="btn-mobile-menu" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -63,6 +82,7 @@
       <a href="/" class="mobile-link {% if request.path == '/' %}active{% endif %}">Home</a>
       <a href="/practice" class="mobile-link {% if request.path == '/practice' %}active{% endif %}">Practice</a>
       <a href="/progress" class="mobile-link {% if request.path == '/progress' %}active{% endif %}">Progress</a>
+      <a href="/practice" class="btn btn-primary btn-sm" style="margin-top:.35rem;justify-content:center;">Start practicing</a>
     </div>
   </header>
 
@@ -72,12 +92,18 @@
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p class="footer-text"><strong>Language Coach</strong> &bull; AI-Based Multilingual Pronunciation Learning System</p>
-      <p class="footer-subtext">B.Tech Computer Science Engineering &bull; Fully Offline &bull; CPU-Optimized Speech ML</p>
+      <div class="footer-left">
+        <span class="footer-brand">Language Coach</span>
+        <span class="footer-dot" aria-hidden="true">&middot;</span>
+        <span class="footer-text">Sound-by-Sound Multilingual Pronunciation Coach</span>
+      </div>
+      <p class="footer-subtext">Runs 100% locally on CPU &bull; Zero cloud audio retention &bull; B.Tech CSE Major Project</p>
     </div>
   </footer>
 
   <script src="/static/js/theme.js"></script>
+  <script src="/static/js/background.js"></script>
+  <script src="/static/js/reveal.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

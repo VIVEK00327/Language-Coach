@@ -72,3 +72,41 @@ def test_real_recognizer_decodes_model_output(monkeypatch, tmp_path):
     # Must decode the simulated model output, NOT the mock ['w', 'o', 't', 'e', 'r']
     assert result == ["ʃ", "ɪ", "p"]
     assert result != ["w", "o", "t", "e", "r"]
+
+
+def test_real_recognizer_never_leaks_special_tokens(monkeypatch, tmp_path):
+    """If a real tokenizer emits only <pad>/<s>/<unk> tokens, return [] instead of '<pad>' letters."""
+    monkeypatch.setenv("USE_MOCK_ML", "0")
+
+    wav_file = str(tmp_path / "test.wav")
+    _make_dummy_wav(wav_file)
+
+    class DummyTokenizer:
+        pad_token_id = 0
+        all_special_tokens = ["<s>", "</s>", "<unk>", "<pad>"]
+
+        def decode(self, ids, skip_special_tokens=True):
+            return "" if skip_special_tokens else "<pad>"
+
+    class DummyProcessor:
+        tokenizer = DummyTokenizer()
+
+        def __call__(self, audio, sampling_rate=16000, return_tensors="pt"):
+            obj = MagicMock()
+            obj.input_values = torch.zeros((1, 8000))
+            return obj
+
+        def batch_decode(self, ids):
+            return ["<pad>"]
+
+    mock_model = MagicMock()
+    mock_logits = MagicMock()
+    mock_logits.logits = torch.zeros((1, 10, 4))
+    mock_model.return_value = mock_logits
+
+    import ml.speech.recognizer as rec_mod
+    monkeypatch.setattr(rec_mod, "_MODEL", mock_model)
+    monkeypatch.setattr(rec_mod, "_PROCESSOR", DummyProcessor())
+
+    result = recognize_phonemes(wav_file, language="english")
+    assert result == []

@@ -38,14 +38,15 @@ Browser (record, feedback) -> POST /api/assess -> app/routes -> ml/pipeline.asse
   -> AssessmentResult JSON -> UI; attempt saved to SQLite (app/db.py)
 ```
 **Contract (`ml/contracts.py`, do not change without lead):** `PhonemeResult(expected, spoken, correct, confidence=None, unsure=False)`,
-`WordResult(word, score, phonemes)`, `AssessmentResult(language, target_text, overall_score, words, feedback, timing, audio_quality)`.
+`WordResult(word, score, phonemes)`, `AssessmentResult(language, target_text, overall_score, words, feedback, timing, audio_quality, heard_text="", heard_match=None, scoring_method="sequence_matcher", accent_mode="standard", matched_variety="")`.
 **Stable signatures:**
-- `get_reference_phonemes(text, language) -> list[str]` (`ml/reference/reference_phonemes.py`, R3)
-- `recognize_phonemes(audio_path, language) -> list[str]` (`ml/speech/recognizer.py`, R2)
-- `score_pronunciation(expected, spoken) -> (overall, list[PhonemeResult])` (`ml/scoring/scorer.py`, R3)
-- `assess(audio_path, target_text, language) -> AssessmentResult` (`ml/pipeline.py`, R1)
+- `get_reference_phonemes(text, language, variety="") -> list[str]` and `get_reference_alternatives(text, language)` (`ml/reference/reference_phonemes.py`, R3)
+- `recognize_phonemes(audio_path, language, with_confidence=False, audio_array=None, return_details=False)` (`ml/speech/recognizer.py`, R2)
+- `transcribe_audio(audio_or_path, target_text="", language="english")` (`ml/speech/transcriber.py`, R2 — `faster-whisper` `base` int8 CPU)
+- `score_with_alternatives(...)` / `forced_align_gop(...)` / `score_pronunciation(expected, spoken)` (`ml/scoring/scorer.py` + `thresholds.json`, R3)
+- `assess(audio_path, target_text, language, accent_mode=None) -> AssessmentResult` (`ml/pipeline.py`, R1)
 Mocks of the first two exist so everyone works in parallel from day 1 (`USE_MOCK_ML=1`).
-**API:** GET `/api/languages`; GET `/api/content/<language>`; POST `/api/assess` (audio, language, text); GET `/api/progress`.
+**API:** GET `/api/languages`; GET `/api/content/<language>`; POST `/api/transcribe` (fast Whisper preview); POST `/api/assess` (audio, language, text, accent?); GET `/api/progress`.
 **DB:** table `attempts(id, created_at, language, target_text, overall_score, result_json)`.
 
 ## 5. Languages
