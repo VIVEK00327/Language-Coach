@@ -38,6 +38,21 @@ def test_page_routes_return_200(client):
     practice_res = client.get("/practice")
     assert b"orb-bars" in practice_res.data
     assert b"wav.js" in practice_res.data
+    for pid in [
+        b"primary-action-btn",
+        b"word-list-panel",
+        b"mic-drawer-toggle",
+        b"mic-drawer",
+        b"result-sheet",
+        b"result-empty",
+        b"next-word-btn",
+        b"nav-mic-dot",
+    ]:
+        assert pid in practice_res.data
+
+    progress_res = client.get("/progress")
+    assert b"progress-split" in progress_res.data
+    assert b"stats-grid" in progress_res.data
 
     for asset in [
         "/static/css/style.css",

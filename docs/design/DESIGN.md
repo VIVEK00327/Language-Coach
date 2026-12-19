@@ -12,7 +12,8 @@ This specification documents the original **Liquid Glass & Cinematic Aurora** de
   - `--font-sans`: `-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Nirmala UI", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif` (ensures crisp Latin + Hindi/Sanskrit Devanagari rendering).
   - `--font-serif`: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` (italic serif `.serif-accent` used for emphasised hero and heading words).
   - `--font-mono`: `ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace` (IPA phoneme chips).
-  - **Display Scale:** Hero headline scales fluidly via `clamp(3rem, 7vw, 6.75rem)` with `-0.045em` tight tracking.
+  - **Type Scale Tokens:** `--text-base: 16px`, `--text-sm: 14px`, `--text-label: 12.5px`, `--text-section: 1.15rem`, `--text-target: clamp(2.25rem, 7vh, 4.5rem)`, `--text-score: clamp(2rem, 6vh, 3.5rem)`.
+  - **Layout Shell Tokens:** `--container-max: 1680px`, `--page-pad-x: clamp(12px, 2vw, 32px)`, `--nav-height: 60px` (sticky top navbar on every page).
 
 ---
 
@@ -57,5 +58,6 @@ Pre-paint inline script in `base.html` reads `localStorage.getItem('lc-theme')` 
 
 - **Liquid Glass Cards (`.glass-card`):** `backdrop-filter: blur(20px) saturate(165%)`, inner 1px highlight (`inset 0 1px 0 var(--glass-highlight)`), soft layered shadows.
 - **Pill Buttons with Shine Sweep (`.btn`):** Translucent or gradient pill shapes featuring a diagonal CSS `::after` light sweep (`transform: translateX`) and subtle hover lift.
-- **Practice Mic Orb & Radial Ring (`practice.html` / `waveform.js`):** Centered glowing orb surrounded by 28–40 radial frequency bars and a 10s SVG countdown ring; morphs into a shrinking spinner orb during `Checking`, followed by a slide-up glass results panel with count-up score ring.
-- **Phonetic Sound Chips (`.phone-chip`):** `.chip-correct` (green), `.chip-wrong` (red substitution `/expected/ -> /spoken/`), and `.chip-unsure` (neutral grey for confidence `< 0.50`).
+- **Practice Mic Orb & Radial Ring (`practice.html` / `waveform.js`):** One-screen `100dvh` 3-column desktop cockpit (`280px minmax(0, 1fr) 380px`): left word-list rail with level tabs and arrow-key navigation, centre stage with glowing radial mic orb, timer ring, and fixed primary action button (`Record` -> `Stop` -> `Checking...` -> `Try again` + `Next word`), and right result rail with count-up score ring, decisive green/red sound chips, and last 5 attempts. On `< 1024px`, collapses to a single-column stage with a sticky bottom action bar, slide-up result bottom sheet, and word/mic drawers. Keyboard shortcuts: `Space` (record/stop), `R` (try again), `N` (next), `P` (previous), `L` (listen), `T` (theme).
+- **Progress Split Layout (`progress.html`):** Full-width fluid shell with 3 stat cards in one row and a side-by-side split (`5fr` SVG trend chart + `7fr` scrollable history table).
+- **Phonetic Sound Chips (`.phone-chip`):** `.chip-correct` (green) and `.chip-wrong` (red substitution `/expected/ -> /spoken/`).

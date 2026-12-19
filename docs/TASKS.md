@@ -72,6 +72,7 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 | R4-09 | (Dec+) Practice activities, levels, daily set; optional login; polish | Dec-Feb | R4-08 | TODO |
 | R4-10 | Cinematic liquid-glass redesign (aurora + voice-reactive canvas, hero wave orb, radial practice orb, count-up progress UI, legacy cleanup) | Dec | R4-08 | DONE (2026-12-04) |
 | R4-11 | Mic setup panel, 2-step calibration test, pre-send WAV playback, client VAD auto-stop (1.0s/1.6s, 300ms pre-roll), fast /api/transcribe preview, decisive chips & accent selector | Dec | R4-10 | DONE (2026-12-16) |
+| R4-13 | One-screen 100dvh Practice cockpit (3-col desktop, bottom sheet/bar mobile), fluid 1680px layout, type-scale tokens, Mic drawer, keyboard shortcuts | Dec | R4-11 | DONE (2026-12-19) |
 
 ## R5: Data, evaluation, report
 | ID | Task | Week | Needs | Status |

@@ -1,4 +1,4 @@
-// Practice studio logic: Mic setup/test, VAD auto-stop, WAV playback, fast /api/transcribe + /api/assess. OWNER: R4.
+// One-screen Practice cockpit: 3-col layout, level tabs, fixed action bar, keyboard shortcuts & mic drawer. OWNER: R4.
 // Depends on: vad.js (LanguageCoachVAD), wav.js (convertTo16kHzMonoWavDetailed), waveform.js (startWaveform, stopWaveform)
 
 (function () {
@@ -13,29 +13,35 @@
   var DOM = {
     langSel: document.getElementById("language"),
     wordSel: document.getElementById("word"),
+    wordListPanel: document.getElementById("word-list-panel"),
+    levelTabs: document.querySelectorAll(".level-tab"),
     accentSel: document.getElementById("accent-select"),
     targetDisplay: document.getElementById("target-display"),
     targetHint: document.getElementById("target-hint"),
     voiceNotice: document.getElementById("voice-notice"),
     listenBtn: document.getElementById("listen"),
+    primaryBtn: document.getElementById("primary-action-btn"),
+    primaryLabel: document.getElementById("primary-action-label"),
+    primarySpinner: document.getElementById("primary-btn-spinner"),
+    nextWordBtn: document.getElementById("next-word-btn"),
+    orbCoreBtn: document.getElementById("orb-core-btn"),
+    orbMicIcon: document.getElementById("orb-mic-icon"),
+    orbSpinner: document.getElementById("orb-spinner"),
+    // Legacy compatibility hooks
     recordBtn: document.getElementById("record"),
     stopBtn: document.getElementById("stop"),
     tryAgainBtn: document.getElementById("try-again"),
-    stateReady: document.getElementById("state-ready"),
-    stateListening: document.getElementById("state-listening"),
-    stateChecking: document.getElementById("state-checking"),
     stateResult: document.getElementById("state-result"),
+    resultEmpty: document.getElementById("result-empty"),
+    resultHeardLine: document.getElementById("result-heard-line"),
     speechIndicator: document.getElementById("speech-indicator"),
     speechStatusLabel: document.getElementById("speech-status-label"),
     timerText: document.getElementById("timer-text"),
-    timerCapLabel: document.getElementById("timer-cap-label"),
     timerRingFill: document.getElementById("timer-ring-fill"),
     waveformCanvas: document.getElementById("waveform-canvas"),
     orbBars: document.getElementById("orb-bars"),
-    orbLiveCore: document.getElementById("orb-live-core"),
     volumeFill: document.getElementById("volume-fill"),
     quietWarning: document.getElementById("quiet-warning"),
-    checkingTitle: document.getElementById("checking-title"),
     checkingSub: document.getElementById("checking-sub"),
     scoreNumber: document.getElementById("score-number"),
     scoreRingFill: document.getElementById("score-ring-fill"),
@@ -52,9 +58,19 @@
     historyEmpty: document.getElementById("history-empty"),
     statusDiv: document.getElementById("status"),
     resultPre: document.getElementById("result"),
-    // Part 1 & 2 Mic Setup & Playback
-    micPanelToggle: document.getElementById("mic-panel-toggle"),
-    micPanelBody: document.getElementById("mic-panel-body"),
+    // Drawers & Mic Panel
+    drawerBackdrop: document.getElementById("drawer-backdrop"),
+    micDrawerToggle: document.getElementById("mic-drawer-toggle"),
+    micDrawer: document.getElementById("mic-drawer"),
+    micDrawerClose: document.getElementById("mic-drawer-close"),
+    navMicDot: document.getElementById("nav-mic-dot"),
+    wordDrawer: document.getElementById("word-drawer"),
+    mobileWordsToggle: document.getElementById("mobile-words-toggle"),
+    wordDrawerClose: document.getElementById("word-drawer-close"),
+    resultSheet: document.getElementById("result-sheet"),
+    mobileSheetTrigger: document.getElementById("mobile-sheet-trigger"),
+    sheetCloseBtn: document.getElementById("sheet-close-btn"),
+    // Mic Controls
     micReadyBadge: document.getElementById("mic-ready-badge"),
     micDeviceSel: document.getElementById("mic-device"),
     micTestBtn: document.getElementById("mic-test-btn"),
@@ -78,12 +94,11 @@
   if (!DOM.langSel) return;
 
   var VOICE_LANGS = { english: "en-US", hindi: "hi-IN", sanskrit: "hi-IN", french: "fr-FR" };
-  var ACCENT_LABELS = {
-    standard: "Standard (strict)",
-    lenient: "Lenient",
-    indian_english: "Indian English accepted"
-  };
+  var ACCENT_LABELS = { standard: "Standard (strict)", lenient: "Lenient", indian_english: "Indian English accepted" };
   var langMetaMap = {};
+  var allItems = [];
+  var filteredItems = [];
+  var activeLevel = "all";
   var wordItemMap = {};
   var MAX_REC_SEC = VAD_CONFIG.HARD_LIMIT_MS / 1000.0;
   var TIMER_C = 188.5;
@@ -95,12 +110,8 @@
   var lastWavObjectUrl = null;
   var lastSpeechStartMs = null;
 
-  /* ---- Saved Preferences (localStorage) ---- */
   function readPref(key, fallback) {
-    try {
-      var v = localStorage.getItem(key);
-      return v !== null ? v : fallback;
-    } catch (e) { return fallback; }
+    try { var v = localStorage.getItem(key); return v !== null ? v : fallback; } catch (e) { return fallback; }
   }
   function savePref(key, val) {
     try { localStorage.setItem(key, val); } catch (e) { /* private mode */ }
@@ -111,32 +122,69 @@
 
   if (DOM.toggleAutoStop) {
     DOM.toggleAutoStop.checked = readPref("lc-autostop", "1") !== "0";
-    DOM.toggleAutoStop.addEventListener("change", function () {
-      savePref("lc-autostop", DOM.toggleAutoStop.checked ? "1" : "0");
-    });
+    DOM.toggleAutoStop.addEventListener("change", function () { savePref("lc-autostop", DOM.toggleAutoStop.checked ? "1" : "0"); });
   }
   if (DOM.toggleRawAudio) {
     DOM.toggleRawAudio.checked = readPref("lc-disable-audio-proc", "0") === "1";
-    DOM.toggleRawAudio.addEventListener("change", function () {
-      savePref("lc-disable-audio-proc", DOM.toggleRawAudio.checked ? "1" : "0");
-    });
-  }
-  if (DOM.accentSel) {
-    var savedAccent = readPref("lc-accent-mode", "standard");
-    if (["standard", "lenient", "indian_english"].indexOf(savedAccent) >= 0) DOM.accentSel.value = savedAccent;
-    DOM.accentSel.addEventListener("change", function () {
-      savePref("lc-accent-mode", DOM.accentSel.value);
-    });
+    DOM.toggleRawAudio.addEventListener("change", function () { savePref("lc-disable-audio-proc", DOM.toggleRawAudio.checked ? "1" : "0"); });
   }
 
-  /* ---- Mic Panel Toggle & Device Enumeration ---- */
-  if (DOM.micPanelToggle && DOM.micPanelBody) {
-    DOM.micPanelToggle.addEventListener("click", function () {
-      var opening = DOM.micPanelBody.classList.contains("hidden");
-      DOM.micPanelBody.classList.toggle("hidden", !opening);
-      DOM.micPanelToggle.setAttribute("aria-expanded", String(opening));
-      if (opening) refreshMicDevices();
+  /* ---- Drawers & Mobile Sheet Management ---- */
+  function closeAllOverlays() {
+    if (DOM.micDrawer) DOM.micDrawer.classList.add("hidden");
+    if (DOM.micDrawerToggle) DOM.micDrawerToggle.setAttribute("aria-expanded", "false");
+    if (DOM.wordDrawer) DOM.wordDrawer.classList.remove("open");
+    if (DOM.resultSheet) DOM.resultSheet.classList.remove("open");
+    if (DOM.drawerBackdrop) DOM.drawerBackdrop.classList.add("hidden");
+  }
+
+  function openMicDrawer() {
+    closeAllOverlays();
+    if (DOM.micDrawer) DOM.micDrawer.classList.remove("hidden");
+    if (DOM.micDrawerToggle) DOM.micDrawerToggle.setAttribute("aria-expanded", "true");
+    if (DOM.drawerBackdrop) DOM.drawerBackdrop.classList.remove("hidden");
+    refreshMicDevices();
+  }
+
+  if (DOM.micDrawerToggle) {
+    DOM.micDrawerToggle.addEventListener("click", function () {
+      var isHidden = DOM.micDrawer && DOM.micDrawer.classList.contains("hidden");
+      if (isHidden) openMicDrawer(); else closeAllOverlays();
     });
+  }
+  if (DOM.micDrawerClose) DOM.micDrawerClose.addEventListener("click", closeAllOverlays);
+
+  if (DOM.mobileWordsToggle && DOM.wordDrawer) {
+    DOM.mobileWordsToggle.addEventListener("click", function () {
+      var open = !DOM.wordDrawer.classList.contains("open");
+      closeAllOverlays();
+      if (open) {
+        DOM.wordDrawer.classList.add("open");
+        if (DOM.drawerBackdrop) DOM.drawerBackdrop.classList.remove("hidden");
+      }
+    });
+  }
+  if (DOM.wordDrawerClose) DOM.wordDrawerClose.addEventListener("click", closeAllOverlays);
+
+  if (DOM.mobileSheetTrigger && DOM.resultSheet) {
+    DOM.mobileSheetTrigger.addEventListener("click", function () {
+      var open = !DOM.resultSheet.classList.contains("open");
+      closeAllOverlays();
+      if (open) {
+        DOM.resultSheet.classList.add("open");
+        if (DOM.drawerBackdrop) DOM.drawerBackdrop.classList.remove("hidden");
+      }
+    });
+  }
+  if (DOM.sheetCloseBtn) DOM.sheetCloseBtn.addEventListener("click", closeAllOverlays);
+  if (DOM.drawerBackdrop) DOM.drawerBackdrop.addEventListener("click", closeAllOverlays);
+
+  /* ---- Mic Status Dot & Device Enumeration ---- */
+  function setNavMicStatus(state) {
+    if (!DOM.navMicDot) return;
+    DOM.navMicDot.classList.remove("ready", "warn");
+    if (state === "good" || state === "active") DOM.navMicDot.classList.add("ready");
+    else if (state === "warn") DOM.navMicDot.classList.add("warn");
   }
 
   async function refreshMicDevices() {
@@ -148,17 +196,16 @@
       var html = '<option value="">Default system microphone</option>';
       inputs.forEach(function (d, idx) {
         var label = d.label || ("Microphone " + (idx + 1));
-        var selected = (d.deviceId && d.deviceId === savedId) ? " selected" : "";
-        html += '<option value="' + d.deviceId + '"' + selected + ">" + label + "</option>";
+        var sel = (d.deviceId && d.deviceId === savedId) ? " selected" : "";
+        html += '<option value="' + d.deviceId + '"' + sel + ">" + label + "</option>";
       });
       DOM.micDeviceSel.innerHTML = html;
+      if (inputs.some(function (d) { return Boolean(d.label); })) setNavMicStatus("good");
     } catch (e) { /* ignored before permission */ }
   }
 
   if (DOM.micDeviceSel) {
-    DOM.micDeviceSel.addEventListener("change", function () {
-      savePref("lc-mic-device", DOM.micDeviceSel.value);
-    });
+    DOM.micDeviceSel.addEventListener("change", function () { savePref("lc-mic-device", DOM.micDeviceSel.value); });
     refreshMicDevices();
   }
 
@@ -168,24 +215,20 @@
     if (!tracks || !tracks.length || !tracks[0].getSettings) return;
     var s = tracks[0].getSettings();
     console.info("[LanguageCoach] Applied mic track settings:", s);
+    setNavMicStatus("good");
     if (DOM.micDebugSettings) {
       DOM.micDebugSettings.textContent =
-        "Applied settings -> sampleRate: " + (s.sampleRate || "?") + " Hz" +
-        ", channels: " + (s.channelCount || "?") +
-        ", echoCancellation: " + String(s.echoCancellation) +
-        ", noiseSuppression: " + String(s.noiseSuppression) +
-        ", autoGainControl: " + String(s.autoGainControl);
+        "Applied -> SR: " + (s.sampleRate || "?") + "Hz, ch: " + (s.channelCount || "?") +
+        ", EC: " + s.echoCancellation + ", NS: " + s.noiseSuppression + ", AGC: " + s.autoGainControl;
     }
   }
 
-  /* ---- 2-Step Guided Microphone Test ---- */
+  /* ---- 2-Step Guided Microphone Test (Inside Drawer) ---- */
   var micTesting = false;
-  if (DOM.micTestBtn) {
-    DOM.micTestBtn.addEventListener("click", runMicTest);
-  }
+  if (DOM.micTestBtn) DOM.micTestBtn.addEventListener("click", runMicTest);
 
   async function runMicTest() {
-    if (micTesting || current !== AppState.READY) return;
+    if (micTesting || current === AppState.LISTENING) return;
     micTesting = true;
     DOM.micTestBtn.disabled = true;
     if (DOM.micTestResult) DOM.micTestResult.classList.add("hidden");
@@ -206,10 +249,7 @@
       an.fftSize = 1024;
       src.connect(an);
 
-      var phase = "silence"; // "silence" (3s) -> "speech" (3.5s)
-      var silenceRmsList = [];
-      var speechRmsList = [];
-      var speechPeakLinear = 0;
+      var silenceRmsList = [], speechRmsList = [], speechPeakLinear = 0;
 
       function samplePhase(durationMs, onTick) {
         return new Promise(function (resolve) {
@@ -224,52 +264,38 @@
             }
             var rms = VAD.computeRms ? VAD.computeRms(buf) : 0;
             var peak = 0;
-            for (var i = 0; i < buf.length; i++) {
-              var a = Math.abs(buf[i]);
-              if (a > peak) peak = a;
-            }
+            for (var i = 0; i < buf.length; i++) { var a = Math.abs(buf[i]); if (a > peak) peak = a; }
             var dbfs = VAD.toDbfs ? VAD.toDbfs(rms) : -60;
             if (DOM.micTestLevel) DOM.micTestLevel.style.width = Math.min(100, Math.round(rms * 350)) + "%";
             if (DOM.micTestDb) DOM.micTestDb.textContent = dbfs.toFixed(1) + " dBFS";
-            onTick(rms, peak, performance.now() - t0);
-            if (performance.now() - t0 < durationMs) {
-              raf = requestAnimationFrame(loop);
-            } else {
-              resolve();
-            }
+            onTick(rms, peak);
+            if (performance.now() - t0 < durationMs) raf = requestAnimationFrame(loop);
+            else resolve();
           }
           raf = requestAnimationFrame(loop);
         });
       }
 
-      if (DOM.micTestStepLabel) DOM.micTestStepLabel.textContent = "Step 1/2: Stay silent for 3s (measuring room noise)...";
-      await samplePhase(3000, function (rms) {
-        silenceRmsList.push(rms);
-      });
+      if (DOM.micTestStepLabel) DOM.micTestStepLabel.textContent = "Step 1/2: Stay silent 3s...";
+      await samplePhase(3000, function (rms) { silenceRmsList.push(rms); });
 
-      if (DOM.micTestStepLabel) DOM.micTestStepLabel.textContent = "Step 2/2: Say 'testing one two three' clearly...";
-      await samplePhase(3500, function (rms, peak) {
-        speechRmsList.push(rms);
-        if (peak > speechPeakLinear) speechPeakLinear = peak;
-      });
+      if (DOM.micTestStepLabel) DOM.micTestStepLabel.textContent = "Step 2/2: Say 'testing one two three'...";
+      await samplePhase(3500, function (rms, peak) { speechRmsList.push(rms); if (peak > speechPeakLinear) speechPeakLinear = peak; });
 
-      // Compute median/mean floor and upper speech energy (top 30% frames)
       silenceRmsList.sort(function (a, b) { return a - b; });
       var floorRms = silenceRmsList.length ? silenceRmsList[Math.floor(silenceRmsList.length * 0.5)] : 0.008;
       calibratedFloorRms = floorRms;
       savePref("lc-noise-floor-rms", String(floorRms));
 
       speechRmsList.sort(function (a, b) { return a - b; });
-      var topStart = Math.floor(speechRmsList.length * 0.65);
-      var speechSlice = speechRmsList.slice(topStart);
-      var speechAvgRms = speechSlice.length
-        ? speechSlice.reduce(function (a, b) { return a + b; }, 0) / speechSlice.length
-        : 0.001;
+      var speechSlice = speechRmsList.slice(Math.floor(speechRmsList.length * 0.65));
+      var speechAvgRms = speechSlice.length ? speechSlice.reduce(function (a, b) { return a + b; }, 0) / speechSlice.length : 0.001;
 
-      var floorDb = VAD.toDbfs ? VAD.toDbfs(floorRms) : -50;
-      var speechPeakDb = VAD.toDbfs ? VAD.toDbfs(speechPeakLinear) : -30;
-      var speechRmsDb = VAD.toDbfs ? VAD.toDbfs(speechAvgRms) : -35;
-      var res = VAD.classifyMicTest(floorDb, speechPeakDb, speechRmsDb);
+      var res = VAD.classifyMicTest(
+        VAD.toDbfs ? VAD.toDbfs(floorRms) : -50,
+        VAD.toDbfs ? VAD.toDbfs(speechPeakLinear) : -30,
+        VAD.toDbfs ? VAD.toDbfs(speechAvgRms) : -35
+      );
 
       if (DOM.micTestResult && DOM.micTestVerdict && DOM.micTestMsg) {
         DOM.micTestResult.classList.remove("hidden", "verdict-good", "verdict-warn", "verdict-bad");
@@ -281,7 +307,8 @@
         DOM.micReadyBadge.textContent = res.verdict;
         DOM.micReadyBadge.className = "mic-status-tag tag-" + res.status;
       }
-      if (DOM.micTestStepLabel) DOM.micTestStepLabel.textContent = "Live Input";
+      setNavMicStatus(res.status === "good" ? "good" : "warn");
+      if (DOM.micTestStepLabel) DOM.micTestStepLabel.textContent = "Input Level";
     } catch (err) {
       showError("Microphone Test Failed", err.message || "Could not test microphone.");
     } finally {
@@ -293,24 +320,90 @@
     }
   }
 
-  /* ---- State Machine ---- */
+  /* ---- Unified State & Fixed Primary Action Button ---- */
   function setState(s) {
     current = s;
-    DOM.stateReady.classList.toggle("hidden", s !== AppState.READY);
-    DOM.stateListening.classList.toggle("hidden", s !== AppState.LISTENING);
-    DOM.stateChecking.classList.toggle("hidden", s !== AppState.CHECKING);
-    DOM.stateResult.classList.toggle("hidden", s !== AppState.RESULT);
     var busy = (s === AppState.LISTENING || s === AppState.CHECKING);
     DOM.langSel.disabled = busy;
-    DOM.wordSel.disabled = busy;
     if (DOM.accentSel) DOM.accentSel.disabled = busy;
     if (DOM.listenBtn) DOM.listenBtn.disabled = busy;
+    if (DOM.nextWordBtn) DOM.nextWordBtn.disabled = busy;
+
+    // Visual orb states
+    if (DOM.orbCoreBtn) DOM.orbCoreBtn.classList.toggle("is-listening", s === AppState.LISTENING);
+    if (DOM.orbMicIcon) DOM.orbMicIcon.classList.toggle("hidden", s === AppState.LISTENING || s === AppState.CHECKING);
+    if (DOM.timerText) DOM.timerText.classList.toggle("hidden", s !== AppState.LISTENING);
+    if (DOM.orbSpinner) DOM.orbSpinner.classList.toggle("hidden", s !== AppState.CHECKING);
+
+    // Fixed Primary Action Button state transform
+    if (DOM.primaryBtn && DOM.primaryLabel) {
+      DOM.primaryBtn.disabled = (s === AppState.CHECKING);
+      DOM.primaryBtn.classList.remove("btn-primary", "btn-danger");
+      if (DOM.primarySpinner) DOM.primarySpinner.classList.toggle("hidden", s !== AppState.CHECKING);
+
+      if (s === AppState.LISTENING) {
+        DOM.primaryBtn.classList.add("btn-danger");
+        DOM.primaryLabel.textContent = "Stop";
+        DOM.primaryBtn.setAttribute("aria-label", "Stop recording (Space)");
+      } else if (s === AppState.CHECKING) {
+        DOM.primaryBtn.classList.add("btn-primary");
+        DOM.primaryLabel.textContent = "Checking...";
+      } else if (s === AppState.RESULT) {
+        DOM.primaryBtn.classList.add("btn-primary");
+        DOM.primaryLabel.textContent = "Try again";
+        DOM.primaryBtn.setAttribute("aria-label", "Try again — immediately arms microphone (R)");
+      } else {
+        DOM.primaryBtn.classList.add("btn-primary");
+        DOM.primaryLabel.textContent = "Record";
+        DOM.primaryBtn.setAttribute("aria-label", "Record pronunciation (Space)");
+      }
+    }
+
+    // Top status pill + hint line
+    if (DOM.speechIndicator && DOM.speechStatusLabel) {
+      DOM.speechIndicator.classList.toggle("is-listening", s === AppState.LISTENING);
+      if (s === AppState.READY) {
+        DOM.speechIndicator.classList.remove("speech-detected");
+        DOM.speechStatusLabel.textContent = "Ready";
+        if (DOM.checkingSub) DOM.checkingSub.textContent = "Tap Record or press Space to speak (auto-stops when finished)";
+      } else if (s === AppState.CHECKING) {
+        DOM.speechIndicator.classList.remove("speech-detected");
+        DOM.speechStatusLabel.textContent = "Checking";
+        if (DOM.checkingSub) DOM.checkingSub.textContent = "Whisper + wav2vec 2.0 checking pronunciation...";
+      } else if (s === AppState.RESULT) {
+        DOM.speechIndicator.classList.remove("speech-detected");
+        DOM.speechStatusLabel.textContent = "Scored";
+        if (DOM.checkingSub) DOM.checkingSub.textContent = "Press Try again (R) to immediately re-record, or Next word (N)";
+      }
+    }
+
+    // Dim previous result cleanly while re-recording or checking
+    if (DOM.stateResult) {
+      DOM.stateResult.classList.toggle("is-stale", s === AppState.LISTENING || s === AppState.CHECKING);
+    }
 
     if (window.LanguageCoachBg) {
       if (s !== AppState.LISTENING) window.LanguageCoachBg.setEnergy(0);
       if (s === AppState.RESULT) window.LanguageCoachBg.pulse();
     }
   }
+
+  function handlePrimaryAction() {
+    if (current === AppState.READY) {
+      startRecording();
+    } else if (current === AppState.LISTENING) {
+      stopRecording();
+    } else if (current === AppState.RESULT) {
+      // "Try again" returns to Ready and IMMEDIATELY arms the microphone (0 extra clicks)
+      startRecording();
+    }
+  }
+
+  if (DOM.primaryBtn) DOM.primaryBtn.addEventListener("click", handlePrimaryAction);
+  if (DOM.orbCoreBtn) DOM.orbCoreBtn.addEventListener("click", handlePrimaryAction);
+  if (DOM.recordBtn) DOM.recordBtn.addEventListener("click", startRecording);
+  if (DOM.stopBtn) DOM.stopBtn.addEventListener("click", stopRecording);
+  if (DOM.tryAgainBtn) DOM.tryAgainBtn.addEventListener("click", startRecording);
 
   function showError(title, msg) {
     if (DOM.errorTitle && DOM.errorDesc && DOM.errorBanner) {
@@ -323,17 +416,94 @@
   function clearError() { if (DOM.errorBanner) DOM.errorBanner.classList.add("hidden"); }
   if (DOM.errorClose) DOM.errorClose.addEventListener("click", clearError);
 
-  /* ---- Content Loading (Registry Driven) ---- */
+  /* ---- Word List Rail, Level Filter & Navigation ---- */
   function syncAccentOptions(lang) {
     if (!DOM.accentSel) return;
     var meta = langMetaMap[lang];
     var modes = (meta && meta.accent_modes) ? meta.accent_modes : ["standard"];
     var savedAccent = readPref("lc-accent-" + lang, modes[0]);
     DOM.accentSel.innerHTML = modes.map(function (m) {
-      var label = ACCENT_LABELS[m] || m;
-      return '<option value="' + m + '">' + label + "</option>";
+      return '<option value="' + m + '">' + (ACCENT_LABELS[m] || m) + "</option>";
     }).join("");
     if (modes.indexOf(savedAccent) >= 0) DOM.accentSel.value = savedAccent;
+  }
+
+  function renderWordList() {
+    filteredItems = allItems.filter(function (i) {
+      return activeLevel === "all" || (i.level || "beginner") === activeLevel;
+    });
+    if (!filteredItems.length) filteredItems = allItems.slice();
+
+    if (DOM.wordSel) {
+      DOM.wordSel.innerHTML = filteredItems.map(function (i) {
+        return '<option value="' + i.text + '">' + i.text + "</option>";
+      }).join("");
+    }
+
+    if (DOM.wordListPanel) {
+      var curVal = DOM.wordSel ? DOM.wordSel.value : "";
+      DOM.wordListPanel.innerHTML = filteredItems.map(function (item, idx) {
+        var isSelected = (item.text === curVal) || (!curVal && idx === 0);
+        return '<li role="option" aria-selected="' + isSelected + '">' +
+          '<button type="button" class="word-item' + (isSelected ? " active" : "") + '" data-word-idx="' + idx + '">' +
+          '<span class="word-item-text">' + item.text + '</span>' +
+          '<span class="word-item-lvl">' + (item.level || "").slice(0, 3) + "</span></button></li>";
+      }).join("");
+
+      DOM.wordListPanel.querySelectorAll(".word-item").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (current === AppState.LISTENING || current === AppState.CHECKING) return;
+          selectWordIndex(parseInt(btn.getAttribute("data-word-idx"), 10));
+          if (window.innerWidth < 1024) closeAllOverlays();
+        });
+      });
+    }
+    updateTarget();
+  }
+
+  function selectWordIndex(idx) {
+    if (!filteredItems.length) return;
+    var wrapped = ((idx % filteredItems.length) + filteredItems.length) % filteredItems.length;
+    var chosen = filteredItems[wrapped];
+    if (DOM.wordSel) DOM.wordSel.value = chosen.text;
+    if (DOM.wordListPanel) {
+      DOM.wordListPanel.querySelectorAll(".word-item").forEach(function (el, i) {
+        var on = i === wrapped;
+        el.classList.toggle("active", on);
+        if (el.parentElement) el.parentElement.setAttribute("aria-selected", String(on));
+        if (on && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+    updateTarget();
+    if (current === AppState.RESULT) setState(AppState.READY);
+  }
+
+  function stepWord(delta) {
+    if (!filteredItems.length || current === AppState.LISTENING || current === AppState.CHECKING) return;
+    var curVal = DOM.wordSel ? DOM.wordSel.value : "";
+    var curIdx = filteredItems.findIndex(function (i) { return i.text === curVal; });
+    selectWordIndex((curIdx >= 0 ? curIdx : 0) + delta);
+  }
+
+  if (DOM.nextWordBtn) DOM.nextWordBtn.addEventListener("click", function () { stepWord(1); });
+
+  DOM.levelTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      activeLevel = tab.getAttribute("data-level") || "all";
+      DOM.levelTabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      renderWordList();
+    });
+  });
+
+  if (DOM.wordListPanel) {
+    DOM.wordListPanel.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); stepWord(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); stepWord(-1); }
+    });
   }
 
   async function loadLanguages() {
@@ -356,11 +526,9 @@
           return '<option value="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + "</option>";
         }).join("");
       }
-      var urlP = new URLSearchParams(window.location.search);
-      var reqL = urlP.get("lang");
-      if (reqL) {
-        var opt = DOM.langSel.querySelector('option[value="' + reqL.toLowerCase() + '"]');
-        if (opt) DOM.langSel.value = reqL.toLowerCase();
+      var reqL = new URLSearchParams(window.location.search).get("lang");
+      if (reqL && DOM.langSel.querySelector('option[value="' + reqL.toLowerCase() + '"]')) {
+        DOM.langSel.value = reqL.toLowerCase();
       }
       syncAccentOptions(DOM.langSel.value);
       await loadWords();
@@ -376,20 +544,23 @@
       var res = await fetch("/api/content/" + lang);
       if (!res.ok) throw new Error("Could not load words for " + lang);
       var data = await res.json();
-      var items = Object.values(data.levels || {}).flat();
+      allItems = [];
       wordItemMap = {};
-      DOM.wordSel.innerHTML = items.map(function (i) {
-        wordItemMap[i.text] = i;
-        return '<option value="' + i.text + '">' + i.text + "</option>";
-      }).join("");
-      updateTarget();
+      ["beginner", "intermediate", "advanced"].forEach(function (lvl) {
+        ((data.levels && data.levels[lvl]) || []).forEach(function (item) {
+          item.level = item.level || lvl;
+          allItems.push(item);
+          wordItemMap[item.text] = item;
+        });
+      });
+      renderWordList();
     } catch (err) {
       showError("Content Error", "Failed to load word curriculum: " + err.message);
     }
   }
 
   function updateTarget() {
-    if (!DOM.targetDisplay) return;
+    if (!DOM.targetDisplay || !DOM.wordSel) return;
     var text = DOM.wordSel.value || "—";
     var lang = DOM.langSel.value;
     var meta = langMetaMap[lang] || {};
@@ -412,57 +583,51 @@
   }
 
   DOM.langSel.addEventListener("change", loadWords);
-  DOM.wordSel.addEventListener("change", updateTarget);
   if (DOM.accentSel) {
     DOM.accentSel.addEventListener("change", function () {
       savePref("lc-accent-" + DOM.langSel.value, DOM.accentSel.value);
     });
   }
 
-  /* ---- Speech Synthesis with Registry Voice Availability Check ---- */
-  if (DOM.listenBtn) {
-    DOM.listenBtn.addEventListener("click", function () {
-      var text = DOM.wordSel.value;
-      if (!text || !("speechSynthesis" in window)) {
-        if (DOM.voiceNotice) {
-          DOM.voiceNotice.textContent = "Speech synthesis is unavailable in this browser.";
-          DOM.voiceNotice.classList.remove("hidden");
-        }
-        return;
-      }
-      var lang = DOM.langSel.value;
-      var meta = langMetaMap[lang] || {};
-      var targetLocale = meta.speech_synthesis_locale || VOICE_LANGS[lang] || "en-US";
-      var prefix = targetLocale.split("-")[0].toLowerCase();
-
-      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      var hasMatch = voices.some(function (v) {
-        return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0;
-      });
-
+  /* ---- Speech Synthesis ---- */
+  function speakTarget() {
+    var text = DOM.wordSel ? DOM.wordSel.value : "";
+    if (!text) return;
+    if (!("speechSynthesis" in window)) {
       if (DOM.voiceNotice) {
-        if (meta.speech_synthesis_note) {
-          DOM.voiceNotice.textContent = meta.speech_synthesis_note;
-          DOM.voiceNotice.classList.remove("hidden");
-        } else if (voices.length > 0 && !hasMatch) {
-          DOM.voiceNotice.textContent = "No native '" + targetLocale + "' voice installed in this browser; fallback audio may sound accented.";
-          DOM.voiceNotice.classList.remove("hidden");
-        } else {
-          DOM.voiceNotice.classList.add("hidden");
-        }
+        DOM.voiceNotice.textContent = "Speech synthesis unavailable in this browser.";
+        DOM.voiceNotice.classList.remove("hidden");
       }
+      return;
+    }
+    var lang = DOM.langSel.value;
+    var meta = langMetaMap[lang] || {};
+    var targetLocale = meta.speech_synthesis_locale || VOICE_LANGS[lang] || "en-US";
+    var prefix = targetLocale.split("-")[0].toLowerCase();
+    var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    var hasMatch = voices.some(function (v) { return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0; });
 
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = targetLocale;
-      u.onstart = function () { DOM.listenBtn.classList.add("playing"); };
-      u.onend = function () { DOM.listenBtn.classList.remove("playing"); };
-      u.onerror = function (e) { DOM.listenBtn.classList.remove("playing"); showError("Playback Error", e.error); };
-      window.speechSynthesis.speak(u);
-    });
+    if (DOM.voiceNotice) {
+      if (meta.speech_synthesis_note) {
+        DOM.voiceNotice.textContent = meta.speech_synthesis_note;
+        DOM.voiceNotice.classList.remove("hidden");
+      } else if (voices.length > 0 && !hasMatch) {
+        DOM.voiceNotice.textContent = "No native '" + targetLocale + "' voice in this browser; fallback may sound accented.";
+        DOM.voiceNotice.classList.remove("hidden");
+      } else {
+        DOM.voiceNotice.classList.add("hidden");
+      }
+    }
+
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = targetLocale;
+    u.onerror = function (e) { showError("Playback Error", e.error); };
+    window.speechSynthesis.speak(u);
   }
+  if (DOM.listenBtn) DOM.listenBtn.addEventListener("click", speakTarget);
 
-  /* ---- Play Back Exact Uploaded WAV ---- */
+  /* ---- Playback of Last Sent WAV ---- */
   if (DOM.playSentWavBtn && DOM.sentWavAudio) {
     DOM.playSentWavBtn.addEventListener("click", function () {
       if (!DOM.sentWavAudio.src) return;
@@ -478,9 +643,7 @@
     if (DOM.sentWavAudio) DOM.sentWavAudio.src = lastWavObjectUrl;
     if (DOM.sentWavStats) {
       DOM.sentWavStats.textContent =
-        "Sent WAV — Duration: " + wavDetail.durationSec + "s" +
-        " | Peak: " + wavDetail.peakDbfs + " dBFS" +
-        " | RMS: " + wavDetail.rmsDbfs + " dBFS";
+        "Duration: " + wavDetail.durationSec + "s | Peak: " + wavDetail.peakDbfs + " dBFS | RMS: " + wavDetail.rmsDbfs + " dBFS";
     }
     DOM.wavPlaybackBox.classList.remove("hidden");
   }
@@ -504,11 +667,13 @@
       logAppliedMicSettings(mediaStream);
       refreshMicDevices();
     } catch (err) {
+      setNavMicStatus("warn");
       if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
-        showError("Microphone Access Denied", "Permission was blocked. Click the lock icon in your browser address bar to allow microphone access.");
+        showError("Microphone Access Denied", "Permission was blocked. Allow microphone access in your browser address bar.");
       } else {
         showError("Microphone Error", "Unable to access microphone: " + err.message);
       }
+      setState(AppState.READY);
       return;
     }
 
@@ -522,14 +687,11 @@
     mediaRecorder = new MediaRecorder(mediaStream);
     mediaRecorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
     mediaRecorder.onstop = handleDone;
-    mediaRecorder.start(100); // 100ms chunks so trailing frames flush cleanly
+    mediaRecorder.start(100);
 
     setState(AppState.LISTENING);
     recStart = performance.now();
     if (DOM.quietWarning) DOM.quietWarning.classList.add("hidden");
-
-    // Reset speech status pill
-    if (DOM.speechIndicator) DOM.speechIndicator.classList.remove("speech-detected");
     if (DOM.speechStatusLabel) DOM.speechStatusLabel.textContent = "Listening...";
 
     var phrase = (DOM.wordSel.value || "").trim();
@@ -537,14 +699,10 @@
     var autoStopOn = DOM.toggleAutoStop ? DOM.toggleAutoStop.checked : true;
 
     var vadEngine = VAD.createVadEngine
-      ? VAD.createVadEngine({
-          isSentence: isSentence,
-          autoStopEnabled: autoStopOn,
-          initialNoiseFloorRms: calibratedFloorRms
-        })
+      ? VAD.createVadEngine({ isSentence: isSentence, autoStopEnabled: autoStopOn, initialNoiseFloorRms: calibratedFloorRms })
       : null;
 
-    startWaveform(analyser, DOM.waveformCanvas, DOM.volumeFill, DOM.quietWarning, DOM.orbBars, DOM.orbLiveCore, {
+    startWaveform(analyser, DOM.waveformCanvas, DOM.volumeFill, DOM.quietWarning, DOM.orbBars, DOM.orbCoreBtn, {
       vadEngine: vadEngine,
       onVadUpdate: function (snap) {
         if (snap.speechDetected) {
@@ -558,15 +716,12 @@
               DOM.speechStatusLabel.textContent = "Speech detected";
             }
           }
-          // Drive timer ring by post-speech silence countdown when auto-stop is active
           if (autoStopOn && DOM.timerRingFill && snap.silenceProgress > 0) {
             DOM.timerRingFill.style.strokeDashoffset = TIMER_C * (1 - snap.silenceProgress);
           }
         }
       },
-      onAutoStop: function () {
-        stopRecording();
-      }
+      onAutoStop: function () { stopRecording(); }
     });
 
     startTimer(autoStopOn);
@@ -594,38 +749,31 @@
     if (timerIv) { clearInterval(timerIv); timerIv = null; }
     stopWaveform();
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
-      try { mediaRecorder.requestData(); } catch (e) { /* ignore if unsupported */ }
+      try { mediaRecorder.requestData(); } catch (e) { /* ignore */ }
       mediaRecorder.stop();
     }
   }
 
-  DOM.recordBtn.addEventListener("click", startRecording);
-  if (DOM.stopBtn) DOM.stopBtn.addEventListener("click", stopRecording);
-
-  /* ---- Post-Recording: Convert + Fast Transcribe + Full Assess ---- */
+  /* ---- Post-Recording: Convert + Fast /api/transcribe + /api/assess ---- */
   async function handleDone() {
     if (mediaStream) { mediaStream.getTracks().forEach(function (t) { t.stop(); }); mediaStream = null; }
     if (audioCtx && audioCtx.state !== "closed") { await audioCtx.close(); audioCtx = null; }
 
     if (recordedChunks.length === 0) {
-      showError("Recording Empty", "No audio was captured. Please speak into your microphone and try again.");
+      showError("Recording Empty", "No audio was captured. Please record again.");
       setState(AppState.READY);
       return;
     }
 
     setState(AppState.CHECKING);
-    if (DOM.checkingTitle) DOM.checkingTitle.textContent = "Checking your pronunciation...";
-    if (DOM.checkingSub) DOM.checkingSub.textContent = "Listening for spoken words first...";
     checkTimerId = setTimeout(function () {
-      if (current === AppState.CHECKING) {
-        if (DOM.checkingTitle) DOM.checkingTitle.textContent = "Analyzing acoustic alignment...";
-        if (DOM.checkingSub) DOM.checkingSub.textContent = "First run loads neural speech models into CPU RAM; subsequent checks run much faster.";
+      if (current === AppState.CHECKING && DOM.checkingSub) {
+        DOM.checkingSub.textContent = "Loading neural weights on CPU (subsequent checks run much faster)...";
       }
     }, 6000);
 
     try {
       var raw = new Blob(recordedChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || "audio/webm" });
-      // Preserve 300 ms pre-roll before detected speech onset while skipping initial button-click artifact
       var trimBeforeSec = 0.150;
       if (lastSpeechStartMs !== null && lastSpeechStartMs > VAD_CONFIG.PRE_ROLL_MS + 150) {
         trimBeforeSec = (lastSpeechStartMs - VAD_CONFIG.PRE_ROLL_MS) / 1000.0;
@@ -645,7 +793,6 @@
       fdFull.append("text", DOM.wordSel.value);
       fdFull.append("accent", DOM.accentSel ? DOM.accentSel.value : "standard");
 
-      // Fire /api/transcribe and /api/assess concurrently so "Heard: <text>" renders first cleanly
       var fastPromise = fetch("/api/transcribe", { method: "POST", body: fdFast })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (tj) {
@@ -655,7 +802,7 @@
             DOM.heardPreview.classList.add(tj.heard_match ? "heard-match" : "heard-diff");
           }
         })
-        .catch(function () { /* non-blocking fast preview */ });
+        .catch(function () { /* non-blocking */ });
 
       var res = await fetch("/api/assess", { method: "POST", body: fdFull });
       var data = await res.json();
@@ -663,7 +810,7 @@
       await fastPromise;
 
       if (!res.ok) {
-        showError("Audio Needs Re-recording", data.error || "Audio was unusable, please record again.");
+        showError("Audio Needs Re-recording", data.error || "Unusable audio, please record again.");
         setState(AppState.READY);
         return;
       }
@@ -671,11 +818,19 @@
       renderResults(data);
       await loadHistory();
       setState(AppState.RESULT);
+
+      // Open mobile bottom sheet automatically & focus Try Again for instant keyboard flow
+      if (window.innerWidth < 1024 && DOM.resultSheet) {
+        if (DOM.mobileSheetTrigger) DOM.mobileSheetTrigger.classList.remove("hidden");
+        DOM.resultSheet.classList.add("open");
+        if (DOM.drawerBackdrop) DOM.drawerBackdrop.classList.remove("hidden");
+      }
+      if (DOM.primaryBtn) DOM.primaryBtn.focus();
       if (DOM.resultPre) DOM.resultPre.textContent = JSON.stringify(data, null, 2);
       if (DOM.statusDiv) DOM.statusDiv.textContent = "Assessed: " + data.overall_score + "%";
     } catch (err) {
       clearTimeout(checkTimerId);
-      showError("Processing Failed", err.message || "An unexpected error occurred while processing audio.");
+      showError("Processing Failed", err.message || "Unexpected error processing audio.");
       setState(AppState.READY);
     }
   }
@@ -683,49 +838,54 @@
   function animateScoreCount(targetScore) {
     if (!DOM.scoreNumber) return;
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || targetScore <= 0) {
-      DOM.scoreNumber.textContent = String(targetScore);
-      return;
-    }
-    var duration = 680;
-    var start = performance.now();
+    if (reduced || targetScore <= 0) { DOM.scoreNumber.textContent = String(targetScore); return; }
+    var duration = 600, start = performance.now();
     function step(now) {
       var p = Math.min(1, (now - start) / duration);
-      var eased = 1 - Math.pow(1 - p, 3);
-      DOM.scoreNumber.textContent = String(Math.round(targetScore * eased));
+      DOM.scoreNumber.textContent = String(Math.round(targetScore * (1 - Math.pow(1 - p, 3))));
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
 
-  /* ---- Result Rendering (Decisive Correct/Wrong Only — No "Unsure") ---- */
   function renderResults(data) {
-    if (!DOM.scoreNumber || !DOM.scoreRingFill) return;
+    if (DOM.resultEmpty) DOM.resultEmpty.classList.add("hidden");
+    if (DOM.stateResult) {
+      DOM.stateResult.classList.remove("hidden", "is-stale");
+    }
+
     var score = Math.round(data.overall_score || 0);
-    DOM.scoreRingFill.style.strokeDashoffset = SCORE_C;
-    requestAnimationFrame(function () {
-      DOM.scoreRingFill.style.strokeDashoffset = SCORE_C * (1 - score / 100);
-    });
+    if (DOM.scoreRingFill) {
+      DOM.scoreRingFill.style.strokeDashoffset = SCORE_C;
+      requestAnimationFrame(function () { DOM.scoreRingFill.style.strokeDashoffset = SCORE_C * (1 - score / 100); });
+    }
     animateScoreCount(score);
 
-    // Heard banner update from authoritative full payload
     if (data.heard_text && DOM.heardPreview && DOM.heardTextVal) {
       DOM.heardTextVal.textContent = '"' + data.heard_text + '"';
       DOM.heardPreview.classList.remove("hidden", "heard-match", "heard-diff");
       DOM.heardPreview.classList.add(data.heard_match ? "heard-match" : "heard-diff");
+    }
+    if (DOM.resultHeardLine) {
+      if (data.heard_text) {
+        DOM.resultHeardLine.textContent = 'Heard: "' + data.heard_text + '"';
+        DOM.resultHeardLine.classList.remove("hidden");
+      } else {
+        DOM.resultHeardLine.classList.add("hidden");
+      }
     }
 
     var qualityEl = document.getElementById("audio-quality-badge");
     if (qualityEl && data.audio_quality) {
       var q = data.audio_quality;
       qualityEl.classList.remove("hidden", "quality-good", "quality-warn");
-      qualityEl.textContent = "Audio Check: " + q.message;
+      qualityEl.textContent = q.message;
       qualityEl.classList.add((q.status === "good" || q.ok) ? "quality-good" : "quality-warn");
     } else if (qualityEl) {
       qualityEl.classList.add("hidden");
     }
 
-    var sc = document.querySelector(".score-card");
+    var sc = document.querySelector(".score-summary-row");
     if (sc) {
       sc.classList.remove("score-high", "score-medium", "score-low");
       if (score >= 70) { sc.classList.add("score-high"); DOM.scoreVerdict.textContent = "Great Pronunciation!"; }
@@ -775,27 +935,13 @@
 
     if (DOM.timingDisplay && data.timing) {
       var t = data.timing;
-      var metaParts = [
-        "Latency: " + t.total_sec + "s",
-        "Prep: " + (t.audio_prep_sec || 0) + "s",
-        "Ref: " + t.reference_sec + "s",
-        "Recognizer: " + t.recognizer_sec + "s",
-        "Scorer: " + t.scoring_sec + "s"
-      ];
-      if (data.accent_mode) metaParts.push("Accent: " + data.accent_mode);
-      if (data.scoring_method) metaParts.push("Method: " + data.scoring_method);
-      DOM.timingDisplay.textContent = metaParts.join(" | ");
+      DOM.timingDisplay.textContent =
+        "Total: " + t.total_sec + "s (Prep " + (t.audio_prep_sec || 0) + "s | Rec " + t.recognizer_sec + "s | " +
+        (data.accent_mode || "standard") + ")";
     }
   }
 
-  if (DOM.tryAgainBtn) {
-    DOM.tryAgainBtn.addEventListener("click", function () {
-      if (DOM.heardPreview) DOM.heardPreview.classList.add("hidden");
-      setState(AppState.READY);
-    });
-  }
-
-  /* ---- History ---- */
+  /* ---- Compact Last 5 Attempts ---- */
   async function loadHistory() {
     if (!DOM.historyTable || !DOM.historyTbody) return;
     try {
@@ -809,15 +955,45 @@
       }
       if (DOM.historyEmpty) DOM.historyEmpty.classList.add("hidden");
       DOM.historyTable.classList.remove("hidden");
-      DOM.historyTbody.innerHTML = attempts.slice(0, 10).map(function (r) {
+      DOM.historyTbody.innerHTML = attempts.slice(0, 5).map(function (r) {
         var s = Math.round(r.overall_score || 0);
         var bc = s >= 70 ? "badge-high" : (s >= 40 ? "badge-medium" : "badge-low");
-        var d = r.created_at || "";
-        if (d.length > 16) d = d.slice(5, 16).replace("T", " ");
-        return '<tr><td><small class="muted-text">' + d + '</small></td><td><span class="lang-pill">' + r.language + '</span></td><td><strong>' + r.target_text + '</strong></td><td><span class="score-badge ' + bc + '">' + s + "%</span></td></tr>";
+        return '<tr><td><span class="lang-pill">' + r.language + '</span></td>' +
+          '<td><strong>' + r.target_text + '</strong></td>' +
+          '<td style="text-align:right"><span class="score-badge ' + bc + '">' + s + "%</span></td></tr>";
       }).join("");
     } catch (err) { console.warn("Failed to load history:", err); }
   }
+
+  /* ---- Practice Keyboard Shortcuts ---- */
+  document.addEventListener("keydown", function (e) {
+    var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.code === "Space") {
+      e.preventDefault(); // Always prevent page scroll
+      if (current === AppState.READY || current === AppState.RESULT || current === AppState.LISTENING) {
+        handlePrimaryAction();
+      }
+    } else if (e.key === "r" || e.key === "R") {
+      if (current === AppState.RESULT || current === AppState.READY) {
+        e.preventDefault();
+        startRecording();
+      }
+    } else if (e.key === "n" || e.key === "N") {
+      e.preventDefault();
+      stepWord(1);
+    } else if (e.key === "p" || e.key === "P") {
+      e.preventDefault();
+      stepWord(-1);
+    } else if (e.key === "l" || e.key === "L") {
+      e.preventDefault();
+      speakTarget();
+    } else if (e.key === "Escape") {
+      closeAllOverlays();
+    }
+  });
 
   document.addEventListener("DOMContentLoaded", function () {
     loadLanguages();

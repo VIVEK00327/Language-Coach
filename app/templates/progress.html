@@ -3,22 +3,22 @@
 {% block title %}Progress Dashboard — Language Coach{% endblock %}
 
 {% block content %}
-<div class="progress-container">
+<div class="progress-shell">
   <div class="dashboard-header" data-reveal>
     <div>
       <h1 class="dashboard-title">Progress <em class="serif-accent gradient-text">Overview</em></h1>
       <p class="dashboard-subtitle">Local pronunciation history, weighted score trend, and language milestones saved in SQLite.</p>
     </div>
-    <a href="/practice" class="btn btn-primary">
+    <a href="/practice" class="btn btn-primary btn-sm">
       <span>New Practice Session</span>
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="5" y1="12" x2="19" y2="12"></line>
         <polyline points="12 5 19 12 12 19"></polyline>
       </svg>
     </a>
   </div>
 
-  <!-- Summary Stat Cards -->
+  <!-- Row 1: Summary Stat Cards in One Row -->
   <section class="stats-grid" aria-label="Summary statistics">
     <article class="glass-card stat-card" data-reveal data-reveal-delay="0">
       <span class="stat-label">Total Attempts</span>
@@ -26,62 +26,63 @@
       <span class="stat-hint">Recorded practice attempts</span>
     </article>
 
-    <article class="glass-card stat-card" data-reveal data-reveal-delay="80">
+    <article class="glass-card stat-card" data-reveal data-reveal-delay="60">
       <span class="stat-label">Average Score</span>
       <span id="stat-average" class="stat-value gradient-text">0%</span>
       <span class="stat-hint">Across all languages</span>
     </article>
 
-    <article class="glass-card stat-card" data-reveal data-reveal-delay="160">
+    <article class="glass-card stat-card" data-reveal data-reveal-delay="120">
       <span class="stat-label">Top Language</span>
       <span id="stat-top-lang" class="stat-value">—</span>
       <span class="stat-hint">Most practiced language</span>
     </article>
   </section>
 
-  <!-- Score Trend Canvas Chart -->
-  <section class="glass-card chart-card" data-reveal aria-label="Score trend chart">
-    <h3>Score Over Time</h3>
-    <div class="chart-container">
-      <canvas id="score-chart" aria-label="Line chart showing score trends"></canvas>
-    </div>
-    <p id="chart-empty" class="chart-empty hidden">Record at least 2 attempts to draw your pronunciation trend curve.</p>
-  </section>
+  <!-- Row 2: Chart + Scrollable History Table Side-by-Side on Wide Screens -->
+  <div class="progress-split">
+    <section class="glass-card chart-card" data-reveal aria-label="Score trend chart">
+      <h2 class="section-heading-sm">Score Over Time</h2>
+      <div class="chart-container">
+        <canvas id="score-chart" aria-label="Line chart showing score trends"></canvas>
+      </div>
+      <p id="chart-empty" class="chart-empty hidden">Record at least 2 attempts to draw your pronunciation trend curve.</p>
+    </section>
 
-  <!-- Full Practice History -->
-  <section class="glass-card history-detail-card" data-reveal aria-label="Detailed practice history">
-    <div class="table-header-row">
-      <h2>All Practice Sessions</h2>
-      <button id="refresh-history" class="btn btn-secondary btn-sm" type="button" aria-label="Refresh history table">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-        <span>Refresh</span>
-      </button>
-    </div>
+    <section class="glass-card history-detail-card" data-reveal aria-label="Detailed practice history">
+      <div class="table-header-row">
+        <h2 class="section-heading-sm">All Practice Sessions</h2>
+        <button id="refresh-history" class="btn btn-secondary btn-sm" type="button" aria-label="Refresh history table">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
 
-    <div id="progress-empty" class="history-empty">
-      <p>No practice attempts recorded yet.</p>
-      <a href="/practice" class="btn btn-primary" style="margin-top:1rem">Start Your First Attempt</a>
-    </div>
+      <div id="progress-empty" class="history-empty">
+        <p>No practice attempts recorded yet.</p>
+        <a href="/practice" class="btn btn-primary btn-sm" style="margin-top:.85rem">Start Your First Attempt</a>
+      </div>
 
-    <div class="table-container">
-      <table id="progress-table" class="history-table hidden" aria-label="Complete history of pronunciation attempts">
-        <thead>
-          <tr>
-            <th scope="col">Date &amp; Time</th>
-            <th scope="col">Language</th>
-            <th scope="col">Target Phrase</th>
-            <th scope="col">Score</th>
-            <th scope="col">Verdict</th>
-          </tr>
-        </thead>
-        <tbody id="progress-tbody"></tbody>
-      </table>
-    </div>
-  </section>
+      <div class="table-scroll-box">
+        <table id="progress-table" class="history-table hidden" aria-label="Complete history of pronunciation attempts">
+          <thead>
+            <tr>
+              <th scope="col">Date &amp; Time</th>
+              <th scope="col">Language</th>
+              <th scope="col">Target Phrase</th>
+              <th scope="col">Score</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="progress-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </div>
 {% endblock %}
 
