@@ -1,34 +1,42 @@
 {
   "language": "english",
-  "note": "English practice dataset covering key phonetic contrasts (th, sh, v/w, vowel contrasts).",
+  "note": "English dataset (30 items) targeting /ʃ/ vs /s/, /θ/ vs /ð/, /v/ vs /w/, tense/lax vowels, and clusters.",
   "levels": {
     "beginner": [
-      {"text": "water"},
-      {"text": "ship"},
-      {"text": "think"},
-      {"text": "vine"},
-      {"text": "wine"},
-      {"text": "that"},
-      {"text": "three"},
-      {"text": "sheep"},
-      {"text": "cheap"},
-      {"text": "measure"}
+      {"text": "water", "level": "beginner", "ipa": "/ˈwɔːtər/", "reviewed": false},
+      {"text": "ship", "level": "beginner", "ipa": "/ʃɪp/", "reviewed": false},
+      {"text": "sheep", "level": "beginner", "ipa": "/ʃiːp/", "reviewed": false},
+      {"text": "think", "level": "beginner", "ipa": "/θɪŋk/", "reviewed": false},
+      {"text": "that", "level": "beginner", "ipa": "/ðæt/", "reviewed": false},
+      {"text": "vine", "level": "beginner", "ipa": "/vaɪn/", "reviewed": false},
+      {"text": "wine", "level": "beginner", "ipa": "/waɪn/", "reviewed": false},
+      {"text": "three", "level": "beginner", "ipa": "/θriː/", "reviewed": false},
+      {"text": "cheap", "level": "beginner", "ipa": "/tʃiːp/", "reviewed": false},
+      {"text": "measure", "level": "beginner", "ipa": "/ˈmɛʒər/", "reviewed": false},
+      {"text": "very", "level": "beginner", "ipa": "/ˈvɛri/", "reviewed": false},
+      {"text": "world", "level": "beginner", "ipa": "/wɜːrld/", "reviewed": false}
     ],
     "intermediate": [
-      {"text": "red lorry yellow lorry"},
-      {"text": "fresh fried fish"},
-      {"text": "she sells sea shells"},
-      {"text": "thin things think"},
-      {"text": "very weary warriors"},
-      {"text": "voice and choice"},
-      {"text": "pleasant spring weather"}
+      {"text": "red lorry yellow lorry", "level": "intermediate", "ipa": "/rɛd ˈlɔːri ˈjɛloʊ ˈlɔːri/", "reviewed": false},
+      {"text": "fresh fried fish", "level": "intermediate", "ipa": "/frɛʃ fraɪd fɪʃ/", "reviewed": false},
+      {"text": "she sells sea shells", "level": "intermediate", "ipa": "/ʃiː sɛlz siː ʃɛlz/", "reviewed": false},
+      {"text": "thin things think", "level": "intermediate", "ipa": "/θɪn θɪŋz θɪŋk/", "reviewed": false},
+      {"text": "very weary warriors", "level": "intermediate", "ipa": "/ˈvɛri ˈwɪri ˈwɔːriərz/", "reviewed": false},
+      {"text": "voice and choice", "level": "intermediate", "ipa": "/vɔɪs ænd tʃɔɪs/", "reviewed": false},
+      {"text": "pleasant spring weather", "level": "intermediate", "ipa": "/ˈplɛzənt sprɪŋ ˈwɛðər/", "reviewed": false},
+      {"text": "thirty three thousand", "level": "intermediate", "ipa": "/ˈθɜːrti θriː ˈθaʊzənd/", "reviewed": false},
+      {"text": "watch the warm waves", "level": "intermediate", "ipa": "/wɑːtʃ ðə wɔːrm weɪvz/", "reviewed": false},
+      {"text": "blue shoes on smooth wood", "level": "intermediate", "ipa": "/bluː ʃuːz ɑːn smuːð wʊd/", "reviewed": false}
     ],
     "advanced": [
-      {"text": "The thirty three thieves thought that they thrilled the throne"},
-      {"text": "Which wristwatches are Swiss wristwatches"},
-      {"text": "She sells seashells by the seashore"},
-      {"text": "The sixth sick sheikhs sixth sheep is sick"},
-      {"text": "Through tough thorough thought they prevailed"}
+      {"text": "The thirty three thieves thought that they thrilled the throne", "level": "advanced", "ipa": "/ðə ˈθɜːrti θriː θiːvz θɔːt ðæt ðeɪ θrɪld ðə θroʊn/", "reviewed": false},
+      {"text": "Which wristwatches are Swiss wristwatches", "level": "advanced", "ipa": "/wɪtʃ ˈrɪstwɑːtʃɪz ɑːr swɪs ˈrɪstwɑːtʃɪz/", "reviewed": false},
+      {"text": "She sells seashells by the seashore", "level": "advanced", "ipa": "/ʃiː sɛlz ˈsiːʃɛlz baɪ ðə ˈsiːʃɔːr/", "reviewed": false},
+      {"text": "The sixth sick sheikh's sixth sheep is sick", "level": "advanced", "ipa": "/ðə sɪksθ sɪk ʃiːks sɪksθ ʃiːp ɪz sɪk/", "reviewed": false},
+      {"text": "Through tough thorough thought they prevailed", "level": "advanced", "ipa": "/θruː tʌf ˈθɜːroʊ θɔːt ðeɪ prɪˈveɪld/", "reviewed": false},
+      {"text": "Truly rural roads require reliable drivers", "level": "advanced", "ipa": "/ˈtruːli ˈrʊrəl roʊdz rɪˈkwaɪər rɪˈlaɪəbəl ˈdraɪvərz/", "reviewed": false},
+      {"text": "Peter Piper picked a peck of pickled peppers", "level": "advanced", "ipa": "/ˈpiːtər ˈpaɪpər pɪkt ə pɛk ʌv ˈpɪkəld ˈpɛpərz/", "reviewed": false},
+      {"text": "Crisp crusts crackle when freshly baked", "level": "advanced", "ipa": "/krɪsp krʌsts ˈkrækəl wɛn ˈfrɛʃli beɪkt/", "reviewed": false}
     ]
   }
 }

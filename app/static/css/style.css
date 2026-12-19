@@ -1090,6 +1090,20 @@ select.glass-select option {
   color: var(--text-primary);
   word-break: break-word;
 }
+.target-text.devanagari {
+  font-family: "Nirmala UI", "Noto Sans Devanagari", var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.target-hint {
+  font-size: 0.96rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+.voice-notice {
+  max-width: 440px;
+  color: var(--warning);
+}
 
 /* Flow States */
 .flow-state {

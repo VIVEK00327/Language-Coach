@@ -83,5 +83,27 @@ def test_low_error_word_gives_sound_by_sound_feedback():
             PhonemeResult(expected="p", spoken="p", correct=True),
         ],
     )
-    feedback = generate_feedback([good_word])
-    assert feedback == ["You said /s/ in 'ship'; the expected sound is /ʃ/."]
+    # Low-error word 'ship': 1 wrong out of 3 -> concise feedback with IPA + example hint
+    feedback = generate_feedback([good_word], language="english")
+    assert len(feedback) == 1
+    assert "You said /s/ in 'ship'; the expected sound is /ʃ/" in feedback[0]
+
+
+def test_hindi_and_french_normalization_rules():
+    # Hindi aspirates & voiced breathy normalization (ʱ -> ʰ) and retroflex flap r.
+    assert normalize_phonemes("kʰaːnaː") == ["kʰ", "aː", "n", "aː"]
+    assert normalize_phonemes("bʱaːɾət") == ["bʰ", "aː", "ɾ", "ə", "t"]
+    assert normalize_phonemes("sʌr.ək") == ["s", "ʌ", "r.", "ə", "k"]
+    assert normalize_phonemes("kʌcːaː") == ["k", "ʌ", "cː", "aː"]
+
+    # French nasals + precomposed normalization + uvular /ʁ/
+    assert normalize_phonemes("bɔ̃ʒuʁ") == ["b", "ɔ̃", "ʒ", "u", "ʁ"]
+    assert normalize_phonemes("vɛ̃") == ["v", "ɛ̃"]
+    assert normalize_phonemes("œ̃ blɑ̃") == ["œ̃", "b", "l", "ɑ̃"]
+    assert normalize_phonemes("ã") == ["a\u0303"]
+
+    # French lenient accent tolerates rhotic variants for /ʁ/
+    sc_std, _ = score_pronunciation(["ʁ", "u", "ʒ"], ["r", "u", "ʒ"], accent_mode="standard", language="french")
+    sc_len, _ = score_pronunciation(["ʁ", "u", "ʒ"], ["r", "u", "ʒ"], accent_mode="lenient", language="french")
+    assert sc_len > sc_std
+    assert sc_len == 100.0

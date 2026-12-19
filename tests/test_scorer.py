@@ -64,8 +64,8 @@ def test_readable_feedback_format():
             PhonemeResult(expected="p", spoken="p", correct=True),
         ],
     )
-    feedback = generate_feedback([word])
-    assert feedback == ["You said /s/ in 'ship'; the expected sound is /ʃ/."]
+    feedback = generate_feedback([word], language="english")
+    assert feedback == ["You said /s/ in 'ship'; the expected sound is /ʃ/ (as in 'ship')."]
 
 
 def test_decisive_scoring_never_marks_unsure_and_keeps_internal_confidence():

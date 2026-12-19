@@ -1,15 +1,11 @@
-"""Align expected vs spoken phonemes, run CTC forced-alignment GOP, and generate decisive feedback.
+"""Align expected vs spoken phonemes, run CTC forced-alignment GOP, and generate multilingual feedback.
 OWNER: Role 3.
 
-Features (R3-03, R3-04, R3-05, Phase 3/4):
-1. Centralized thresholds config (`ml/scoring/thresholds.json`) loaded via `load_thresholds()`.
-2. Primary method: CTC Viterbi Forced-Alignment Goodness-of-Pronunciation (GOP) using
-   wav2vec2 log-probabilities (mean log-posterior + margin vs best competing phoneme).
-3. Fallback method: weighted SequenceMatcher alignment (`scoring_method="sequence_matcher"`).
-4. Target accent modes: `standard` (strict default), `lenient`, and `indian_english`.
-5. Alternative references (`en-us`, `en-gb`), selecting best match.
-6. Decisive correct/wrong results (no "unsure" in UI or feedback; confidence retained internally),
-   with concise 1-line-per-problem-word feedback combining Faster-Whisper heard_text when available.
+Supports English, Hindi, French, and Sanskrit via `ml/languages.py` and per-language threshold JSONs:
+- `forced_align_gop`: primary CTC Viterbi forced-alignment + GOP margin scoring.
+- `score_pronunciation`: weighted SequenceMatcher alignment fallback.
+- Accent modes per language (`standard`, `lenient` tolerating /ʁ/ variants in French, `indian_english`).
+- Simple English coaching feedback citing IPA symbols AND real example words across all 3 languages.
 """
 from difflib import SequenceMatcher
 import json
@@ -19,13 +15,13 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ml.contracts import PhonemeResult, WordResult
-from ml.reference.phoneme_map import normalize_phonemes
+from ml.languages import get_language_spec
+from ml.reference.phoneme_map import normalize_phonemes, resolve_vocab_symbol
 
 THRESHOLDS_PATH = Path(__file__).resolve().parent / "thresholds.json"
 
 DEFAULT_THRESHOLDS: Dict[str, Any] = {
     "version": 1,
-    "calibration_status": "default",
     "word_pass_min": 72.0,
     "accents": {
         "standard": {
@@ -47,21 +43,34 @@ DEFAULT_THRESHOLDS: Dict[str, Any] = {
 }
 
 _SIMILAR_PAIRS_RAW = [
-    ("p", "b"), ("t", "d"), ("k", "g"),
+    # Voicing pairs
+    ("p", "b"), ("t", "d"), ("k", "ɡ"), ("k", "g"),
     ("s", "z"), ("f", "v"), ("θ", "ð"),
-    ("ʃ", "ʒ"), ("tʃ", "dʒ"), ("ʧ", "ʤ"),
+    ("ʃ", "ʒ"), ("tʃ", "dʒ"),
+    # Sibilant / fricative confusions
     ("s", "ʃ"), ("z", "ʒ"), ("s", "θ"), ("z", "ð"),
     ("tʃ", "ʃ"), ("dʒ", "ʒ"), ("t", "θ"), ("d", "ð"),
+    # Flap & rhotic pairs
     ("ɾ", "t"), ("ɾ", "d"), ("r", "ɾ"),
+    ("ʁ", "r"), ("ʁ", "ɾ"), ("ʁ", "ʀ"),
+    # Vowel tense/lax & French rounded/nasal near-pairs
     ("i", "ɪ"), ("iː", "ɪ"), ("u", "ʊ"), ("uː", "ʊ"),
     ("e", "ɛ"), ("eɪ", "e"), ("eɪ", "ɛ"),
     ("ə", "ʌ"), ("æ", "a"), ("æ", "ɛ"),
     ("o", "ɔ"), ("oʊ", "o"), ("oʊ", "ɔ"), ("ɑ", "ɔ"), ("ɑː", "ɔ"),
-    ("w", "v"), ("l", "r"), ("m", "n"),
+    ("y", "u"), ("y", "i"), ("ø", "o"), ("œ", "ɛ"),
+    ("ɑ̃", "ã"), ("ɑ̃", "ɔ̃"), ("ɛ̃", "ẽ"), ("œ̃", "ɛ̃"),
+    # Liquid / glide / Hindi retroflex & aspiration pairs
+    ("w", "v"), ("ʋ", "v"), ("ʋ", "w"), ("l", "r"), ("m", "n"),
+    ("ʈ", "t"), ("ɖ", "d"), ("ɳ", "n"),
+    ("r.", "ɾ"), ("r.", "ɽ"), ("r.", "d"), ("ɽ", "r"),
+    ("pʰ", "p"), ("bʰ", "b"), ("tʰ", "t"), ("dʰ", "d"),
+    ("kʰ", "k"), ("ɡʰ", "ɡ"), ("ʈʰ", "ʈ"), ("ɖʰ", "ɖ"),
+    ("cʰ", "tʃ"), ("cʰ", "c"), ("ɟʰ", "dʒ"), ("ɟʰ", "ɟ"),
+    ("ã", "a"), ("ĩ", "i"), ("ũ", "u"), ("õ", "o"),
 ]
 SIMILAR_PAIRS = {frozenset((a, b)) for a, b in _SIMILAR_PAIRS_RAW}
 
-# Accepted intelligible phonetic variants when accent mode permits
 _ACCENT_EQUIVALENTS: Dict[str, Dict[str, List[str]]] = {
     "indian_english": {
         "θ": ["θ", "t", "t̪"],
@@ -78,6 +87,11 @@ _ACCENT_EQUIVALENTS: Dict[str, Dict[str, List[str]]] = {
         "eɪ": ["eɪ", "eː", "e"],
     },
     "lenient": {
+        # English + French lenient variants (French /ʁ/ rhotic variants, rounded/nasal tolerances)
+        "ʁ": ["ʁ", "r", "ɾ", "ɹ", "ʀ", "χ"],
+        "y": ["y", "u", "i", "yː"],
+        "ø": ["ø", "œ", "o", "ə"],
+        "œ̃": ["œ̃", "ɛ̃"],
         "θ": ["θ", "t", "s"],
         "ð": ["ð", "d", "z"],
         "v": ["v", "w"],
@@ -90,31 +104,82 @@ _ACCENT_EQUIVALENTS: Dict[str, Dict[str, List[str]]] = {
     },
 }
 
+# Helpful beginner example words paired with IPA phonemes across English, Hindi & French
+_PHONEME_EXAMPLES: Dict[str, Dict[str, str]] = {
+    "english": {
+        "ʃ": "'ship'",
+        "s": "'sip'",
+        "θ": "'think'",
+        "ð": "'this'",
+        "v": "'vine'",
+        "w": "'wine'",
+        "ɪ": "'ship'",
+        "iː": "'sheep'",
+        "tʃ": "'cheap'",
+    },
+    "hindi": {
+        "kʰ": "'खाना' (khaana)",
+        "ɡʰ": "'घर' (ghar)",
+        "pʰ": "'फल' (phal)",
+        "bʰ": "'भारत' (bhaarat)",
+        "dʰ": "'धूप' (dhoop)",
+        "tʰ": "'थाली' (thaali)",
+        "ʈ": "'टमाटर' (tamaatar)",
+        "ʈʰ": "'ठंडा' (thanda)",
+        "ɖ": "'डमरू' (damroo)",
+        "r.": "'सड़क' (sadak)",
+        "ã": "'चाँद' (chaand)",
+        "ɟʰ": "'झंडा' (jhanda)",
+    },
+    "french": {
+        "ʁ": "'rouge'",
+        "ɑ̃": "'blanc'",
+        "ɔ̃": "'bonjour'",
+        "ɛ̃": "'vin'",
+        "œ̃": "'un'",
+        "y": "'tu'",
+        "ø": "'deux'",
+        "œ": "'sœur'",
+        "ʒ": "'rouge'",
+    },
+}
 
-def load_thresholds(path: Optional[Path] = None) -> Dict[str, Any]:
-    """Load scoring decision thresholds from centralized JSON config."""
-    cfg_path = Path(path) if path else THRESHOLDS_PATH
-    if not cfg_path.exists():
-        return json.loads(json.dumps(DEFAULT_THRESHOLDS))
-    try:
-        loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
-        if isinstance(loaded, dict) and "accents" in loaded:
-            return loaded
-    except Exception:
-        pass
+
+def load_thresholds(path: Optional[Path] = None, language: Optional[str] = None) -> Dict[str, Any]:
+    """Load per-language thresholds JSON (falling back to global thresholds.json / defaults)."""
+    candidates: List[Path] = []
+    if path:
+        candidates.append(Path(path))
+    if language:
+        try:
+            candidates.append(get_language_spec(language).thresholds_path)
+        except Exception:
+            pass
+    candidates.append(THRESHOLDS_PATH)
+
+    for cfg_path in candidates:
+        if cfg_path.exists():
+            try:
+                loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict) and "accents" in loaded:
+                    return loaded
+            except Exception:
+                continue
     return json.loads(json.dumps(DEFAULT_THRESHOLDS))
 
 
-def save_thresholds(config: Dict[str, Any], path: Optional[Path] = None) -> Path:
-    """Persist calibrated thresholds JSON cleanly."""
-    cfg_path = Path(path) if path else THRESHOLDS_PATH
+def save_thresholds(
+    config: Dict[str, Any], path: Optional[Path] = None, language: Optional[str] = None
+) -> Path:
+    cfg_path = Path(path) if path else (
+        get_language_spec(language).thresholds_path if language else THRESHOLDS_PATH
+    )
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
     cfg_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     return cfg_path
 
 
 def get_similarity_weight(expected: Optional[str], spoken: Optional[str]) -> float:
-    """Return phonetic similarity weight in [0.0, 1.0]."""
     if expected is None or spoken is None:
         return 0.0
     if expected == spoken:
@@ -134,27 +199,32 @@ def get_similarity_weight(expected: Optional[str], spoken: Optional[str]) -> flo
     return 0.0
 
 
-def _resolve_vocab_ids(symbol: str, vocab: Dict[str, int], accent_mode: str, accept_variants: bool) -> List[int]:
-    """Resolve an IPA symbol (plus accent variants if allowed) into candidate CTC token IDs."""
+def _resolve_vocab_ids(
+    symbol: str, vocab: Dict[str, int], accent_mode: str, accept_variants: bool
+) -> List[int]:
+    """Resolve an IPA symbol (+ unrepresented fallbacks + accent variants) into vocab IDs."""
     candidates: List[str] = [symbol]
-    base = symbol.replace("ː", "").replace(":", "")
-    if base and base != symbol:
-        candidates.append(base)
+    mapped = resolve_vocab_symbol(symbol, vocab)
+    if mapped and mapped not in candidates:
+        candidates.append(mapped)
 
     if accept_variants:
         for alt in _ACCENT_EQUIVALENTS.get(accent_mode, {}).get(symbol, []):
             if alt not in candidates:
                 candidates.append(alt)
+            alt_mapped = resolve_vocab_symbol(alt, vocab)
+            if alt_mapped and alt_mapped not in candidates:
+                candidates.append(alt_mapped)
 
     ids: List[int] = []
     for sym in candidates:
         if sym in vocab and vocab[sym] not in ids:
             ids.append(vocab[sym])
 
-    # Handle atomic diphthongs / affricates if vocab stores components individually
+    # Fallback: decompose multi-char token into component characters if not atomic in vocab
     if not ids and len(symbol) > 1:
         for ch in symbol:
-            if ch not in ("ː", ":") and ch in vocab and vocab[ch] not in ids:
+            if ch not in ("ː", ":", ".") and ch in vocab and vocab[ch] not in ids:
                 ids.append(vocab[ch])
     return ids
 
@@ -165,11 +235,9 @@ def forced_align_gop(
     expected_phonemes: List[str],
     accent_mode: str = "standard",
     thresholds: Optional[Dict[str, Any]] = None,
+    language: str = "english",
 ) -> Optional[Tuple[float, List[PhonemeResult]]]:
-    """Run CTC Viterbi forced alignment + GOP margin scoring against expected IPA symbols.
-
-    Returns (overall_score, list[PhonemeResult]) or None if audio/vocab cannot align reliably.
-    """
+    """Run CTC Viterbi forced alignment + GOP margin scoring against expected IPA symbols."""
     norm_expected = normalize_phonemes(expected_phonemes)
     if not norm_expected or log_probs is None or not vocab:
         return None
@@ -179,8 +247,10 @@ def forced_align_gop(
     if T < N:
         return None
 
-    cfg = thresholds or load_thresholds()
-    acc_cfg = cfg.get("accents", {}).get(accent_mode, DEFAULT_THRESHOLDS["accents"]["standard"])
+    cfg = thresholds or load_thresholds(language=language)
+    acc_cfg = cfg.get("accents", {}).get(
+        accent_mode, cfg.get("accents", {}).get("standard", DEFAULT_THRESHOLDS["accents"]["standard"])
+    )
     th_logp = float(acc_cfg.get("gop_mean_logp_min", -2.2))
     th_margin = float(acc_cfg.get("gop_margin_min", -1.2))
     accept_variants = bool(acc_cfg.get("accept_accent_variants", False))
@@ -195,14 +265,12 @@ def forced_align_gop(
             return None
         target_id_sets.append(cids)
 
-    # Precompute frame log-prob for each phoneme index [T, N] taking best allowed variant ID
     phoneme_lp = np.full((T, N), -30.0, dtype=np.float32)
     for idx, cids in enumerate(target_id_sets):
         phoneme_lp[:, idx] = np.max(log_probs[:, cids], axis=1)
 
     blank_lp = log_probs[:, pad_id]
 
-    # Expanded CTC lattice S = 2*N + 1 (even=blank, odd=phoneme k//2)
     S = 2 * N + 1
     NEG_INF = -1e9
     dp = np.full((T, S), NEG_INF, dtype=np.float64)
@@ -219,7 +287,6 @@ def forced_align_gop(
             if s > 0 and dp[t - 1, s - 1] > best_prev:
                 best_prev = dp[t - 1, s - 1]
                 best_idx = s - 1
-            # CTC skip transition: phoneme s -> next phoneme s+2 when distinct
             if (s % 2 == 1) and s >= 3:
                 cur_p = s // 2
                 prev_p = (s - 2) // 2
@@ -231,7 +298,6 @@ def forced_align_gop(
             dp[t, s] = best_prev + emit
             bp[t, s] = best_idx
 
-    # Best final state is either last phoneme (S-2) or trailing blank (S-1)
     last_s = S - 1 if dp[T - 1, S - 1] >= dp[T - 1, S - 2] else S - 2
     if dp[T - 1, last_s] <= NEG_INF / 2:
         return None
@@ -242,7 +308,6 @@ def forced_align_gop(
         path[t] = cur
         cur = int(bp[t, cur])
 
-    # Collect aligned frame indices per phoneme index
     aligned_frames: List[List[int]] = [[] for _ in range(N)]
     for t, st in enumerate(path):
         if st % 2 == 1:
@@ -259,13 +324,10 @@ def forced_align_gop(
             approx_t = min(T - 1, int(round((i + 0.5) * T / N)))
             frames = [approx_t]
 
-        cids = target_id_sets[i]
-        cids_set = set(cids)
+        cids_set = set(target_id_sets[i])
         mean_target_lp = float(np.mean(phoneme_lp[frames, i]))
-
-        # Mean log-prob vector across vocab on these aligned frames
         mean_vocab_lp = np.mean(log_probs[frames, :], axis=0)
-        # Mask out special/blank tokens and the target phoneme's own IDs
+
         comp_lp = mean_vocab_lp.copy()
         for sid in special_ids | cids_set:
             if 0 <= sid < V:
@@ -275,7 +337,6 @@ def forced_align_gop(
         best_other_lp = float(comp_lp[best_other_id])
         margin = mean_target_lp - best_other_lp
 
-        # Internal numeric acoustic confidence in [0.01, 0.99]
         conf = round(min(0.99, max(0.01, 1.0 / (1.0 + math.exp(-(margin + 1.5) * 0.7)))), 3)
 
         raw_other = id_to_sym.get(best_other_id, "")
@@ -317,12 +378,13 @@ def score_pronunciation(
     spoken: list,
     confidences: Optional[List[float]] = None,
     accent_mode: str = "standard",
+    language: str = "english",
 ) -> Tuple[float, List[PhonemeResult]]:
-    """SequenceMatcher alignment fallback scoring (0-100). Decisive correct/wrong only."""
+    """SequenceMatcher alignment fallback scoring (0-100)."""
     norm_expected = normalize_phonemes(expected)
     norm_spoken = normalize_phonemes(spoken)
 
-    cfg = load_thresholds()
+    cfg = load_thresholds(language=language)
     accept_variants = bool(
         cfg.get("accents", {}).get(accent_mode, {}).get("accept_accent_variants", False)
     )
@@ -372,13 +434,10 @@ def score_pronunciation(
     if not results:
         return 0.0, results
 
-    total_credits = 0.0
-    for r in results:
-        if r.correct:
-            total_credits += 1.0
-        else:
-            total_credits += get_similarity_weight(r.expected, r.spoken)
-
+    total_credits = sum(
+        1.0 if r.correct else get_similarity_weight(r.expected, r.spoken)
+        for r in results
+    )
     overall_score = round(100.0 * total_credits / len(results), 1)
     return overall_score, results
 
@@ -433,8 +492,8 @@ def score_words(
     spoken: List[str],
     confidences: Optional[List[float]] = None,
     accent_mode: str = "standard",
+    language: str = "english",
 ) -> Tuple[float, List[WordResult]]:
-    """Attribute spoken phonemes to individual words via SequenceMatcher fallback."""
     if not words or not expected_per_word:
         return 0.0, []
 
@@ -443,7 +502,7 @@ def score_words(
     norm_spoken = normalize_phonemes(spoken)
 
     overall_score, all_results = score_pronunciation(
-        all_expected, norm_spoken, confidences=confidences, accent_mode=accent_mode
+        all_expected, norm_spoken, confidences=confidences, accent_mode=accent_mode, language=language
     )
     word_results = _split_results_by_word(words, normalized_expected_per_word, all_results)
     return overall_score, word_results
@@ -458,12 +517,8 @@ def score_with_alternatives(
     vocab: Optional[Dict[str, int]] = None,
     accent_mode: str = "standard",
     thresholds: Optional[Dict[str, Any]] = None,
+    language: str = "english",
 ) -> Tuple[float, List[WordResult], str, str]:
-    """Score against each reference variety (e.g. en-us, en-gb) and pick highest match.
-
-    Uses forced_align_gop when log_probs + vocab are available; otherwise falls back to SequenceMatcher.
-    Returns (overall_score, word_results, scoring_method, matched_variety).
-    """
     best_score = -1.0
     best_words: List[WordResult] = []
     best_method = "sequence_matcher"
@@ -481,6 +536,7 @@ def score_with_alternatives(
                 flat_expected,
                 accent_mode=accent_mode,
                 thresholds=thresholds,
+                language=language,
             )
 
         if aligned is not None:
@@ -489,7 +545,12 @@ def score_with_alternatives(
             w_res = _split_results_by_word(words, norm_per_word, flat_res)
         else:
             sc, w_res = score_words(
-                words, norm_per_word, spoken, confidences=confidences, accent_mode=accent_mode
+                words,
+                norm_per_word,
+                spoken,
+                confidences=confidences,
+                accent_mode=accent_mode,
+                language=language,
             )
             method = "sequence_matcher"
 
@@ -502,18 +563,24 @@ def score_with_alternatives(
     return max(0.0, best_score), best_words, best_method, best_variety
 
 
+def _example_hint(symbol: Optional[str], language: str) -> str:
+    if not symbol:
+        return ""
+    ex = _PHONEME_EXAMPLES.get(language.lower(), {}).get(symbol)
+    return f" (as in {ex})" if ex else ""
+
+
 def generate_feedback(
     words: List[WordResult],
     heard_text: str = "",
     heard_match: Optional[bool] = None,
     target_text: str = "",
+    language: str = "english",
 ) -> List[str]:
-    """Generate decisive, one-line-per-problem-word feedback combining Whisper + phonemes."""
+    """Generate decisive, simple-English coaching tips citing IPA symbols and example words."""
     tips: List[str] = []
 
-    # 1. If Whisper heard a clearly different word, highlight it + primary sound difference
     if heard_text and heard_match is False:
-        # Locate primary differing phoneme across words
         worst_word = ""
         worst_p: Optional[PhonemeResult] = None
         for w in words:
@@ -526,15 +593,15 @@ def generate_feedback(
                 break
 
         if worst_p and worst_p.expected and worst_p.spoken:
+            ex = _example_hint(worst_p.expected, language)
             tips.append(
                 f"We heard '{heard_text}' instead of '{target_text or worst_word}'; "
-                f"you said /{worst_p.spoken}/ instead of /{worst_p.expected}/."
+                f"you said /{worst_p.spoken}/ instead of /{worst_p.expected}/{ex}."
             )
         else:
             tips.append(f"We heard '{heard_text}' instead of '{target_text}'.")
         return tips
 
-    # 2. Otherwise emit ONE concise coaching line per problem word
     for w in words:
         if not w.phonemes:
             continue
@@ -547,12 +614,15 @@ def generate_feedback(
             tips.append(f"'{w.word}' was not detected.")
             continue
 
-        # Pick the lowest-confidence or first substitution to keep feedback focused
         primary = min(wrong_list, key=lambda r: r.confidence if r.confidence is not None else 0.5)
         if primary.expected and primary.spoken:
-            tips.append(f"You said /{primary.spoken}/ in '{w.word}'; the expected sound is /{primary.expected}/.")
+            ex = _example_hint(primary.expected, language)
+            tips.append(
+                f"You said /{primary.spoken}/ in '{w.word}'; the expected sound is /{primary.expected}/{ex}."
+            )
         elif primary.expected:
-            tips.append(f"The sound /{primary.expected}/ was missing in '{w.word}'.")
+            ex = _example_hint(primary.expected, language)
+            tips.append(f"The sound /{primary.expected}/{ex} was missing in '{w.word}'.")
         elif primary.spoken:
             tips.append(f"Extra sound /{primary.spoken}/ was added in '{w.word}'.")
 

@@ -1,34 +1,42 @@
 {
   "language": "french",
-  "note": "French list must be checked by a native speaker or teacher. Targets nasal vowels (an/en, in/ain, on, un), the uvular fricative /ʁ/, close-front rounded vowels /y/ vs /u/, and liaisons.",
+  "note": "French list must be checked by a native speaker or teacher. Targets nasal vowels (an/en, in/ain, on, un), uvular /ʁ/, /y/ vs /u/, silent endings, and liaisons.",
   "levels": {
     "beginner": [
-      {"text": "bonjour"},
-      {"text": "merci"},
-      {"text": "eau"},
-      {"text": "vin"},
-      {"text": "pain"},
-      {"text": "rouge"},
-      {"text": "soleil"},
-      {"text": "grenouille"},
-      {"text": "fenêtre"},
-      {"text": "voyage"}
+      {"text": "bonjour", "level": "beginner", "ipa": "/bɔ̃ʒuʁ/", "reviewed": false},
+      {"text": "merci", "level": "beginner", "ipa": "/mɛʁsi/", "reviewed": false},
+      {"text": "eau", "level": "beginner", "ipa": "/o/", "reviewed": false},
+      {"text": "vin", "level": "beginner", "ipa": "/vɛ̃/", "reviewed": false},
+      {"text": "pain", "level": "beginner", "ipa": "/pɛ̃/", "reviewed": false},
+      {"text": "rouge", "level": "beginner", "ipa": "/ʁuʒ/", "reviewed": false},
+      {"text": "tu", "level": "beginner", "ipa": "/ty/", "reviewed": false},
+      {"text": "tout", "level": "beginner", "ipa": "/tu/", "reviewed": false},
+      {"text": "deux", "level": "beginner", "ipa": "/dø/", "reviewed": false},
+      {"text": "soleil", "level": "beginner", "ipa": "/sɔlɛj/", "reviewed": false},
+      {"text": "grenouille", "level": "beginner", "ipa": "/ɡʁənuj/", "reviewed": false},
+      {"text": "fenêtre", "level": "beginner", "ipa": "/fənɛtʁ/", "reviewed": false}
     ],
     "intermediate": [
-      {"text": "un bon vin blanc"},
-      {"text": "les poissons rouges nagent vite"},
-      {"text": "je voudrais un croissant s'il vous plaît"},
-      {"text": "le vent d'hiver souffle très fort"},
-      {"text": "nous allons à la gare centrale"},
-      {"text": "il fait un temps magnifique aujourd'hui"},
-      {"text": "elle parle le français couramment"}
+      {"text": "un bon vin blanc", "level": "intermediate", "ipa": "/œ̃ bɔ̃ vɛ̃ blɑ̃/", "reviewed": false},
+      {"text": "les poissons rouges nagent vite", "level": "intermediate", "ipa": "/le pwasɔ̃ ʁuʒ naʒ vit/", "reviewed": false},
+      {"text": "je voudrais un croissant s'il vous plaît", "level": "intermediate", "ipa": "/ʒə vudʁɛ œ̃ kʁwasɑ̃ sil vu plɛ/", "reviewed": false},
+      {"text": "le vent d'hiver souffle très fort", "level": "intermediate", "ipa": "/lə vɑ̃ divɛʁ sufl tʁɛ fɔʁ/", "reviewed": false},
+      {"text": "nous allons à la gare centrale", "level": "intermediate", "ipa": "/nuz alɔ̃ a la ɡaʁ sɑ̃tʁal/", "reviewed": false},
+      {"text": "il fait un temps magnifique aujourd'hui", "level": "intermediate", "ipa": "/il fɛ œ̃ tɑ̃ maɲifik oʒuʁdɥi/", "reviewed": false},
+      {"text": "elle parle le français couramment", "level": "intermediate", "ipa": "/ɛl paʁl lə fʁɑ̃sɛ kuʁamɑ̃/", "reviewed": false},
+      {"text": "les amis arrivent à huit heures", "level": "intermediate", "ipa": "/lez ami aʁiv a ɥit œʁ/", "reviewed": false},
+      {"text": "beaucoup de gens prennent le train", "level": "intermediate", "ipa": "/boku də ʒɑ̃ pʁɛn lə tʁɛ̃/", "reviewed": false},
+      {"text": "ils parlent doucement dans le salon", "level": "intermediate", "ipa": "/il paʁl dusmɑ̃ dɑ̃ lə salɔ̃/", "reviewed": false}
     ],
     "advanced": [
-      {"text": "un chasseur sachant chasser sait chasser sans son chien"},
-      {"text": "les chaussettes de l'archiduchesse sont-elles sèches archisèches"},
-      {"text": "si six scies scient six cyprès six cents scies scient six cents cyprès"},
-      {"text": "panier piano piano panier"},
-      {"text": "ces six saucissons-secs-ci sont si secs qu'on ne sait si c'en sont"}
+      {"text": "un chasseur sachant chasser sait chasser sans son chien", "level": "advanced", "ipa": "/œ̃ ʃasœʁ saʃɑ̃ ʃase sɛ ʃase sɑ̃ sɔ̃ ʃjɛ̃/", "reviewed": false},
+      {"text": "les chaussettes de l'archiduchesse sont-elles sèches archisèches", "level": "advanced", "ipa": "/le ʃosɛt də laʁʃidyʃɛs sɔ̃t ɛl sɛʃ aʁʃisɛʃ/", "reviewed": false},
+      {"text": "si six scies scient six cyprès six cents scies scient six cents cyprès", "level": "advanced", "ipa": "/si si si si si sipʁɛ si sɑ̃ si si si sɑ̃ sipʁɛ/", "reviewed": false},
+      {"text": "panier piano piano panier", "level": "advanced", "ipa": "/panje pjano pjano panje/", "reviewed": false},
+      {"text": "ces six saucissons-secs-ci sont si secs qu'on ne sait si c'en sont", "level": "advanced", "ipa": "/se si sosisɔ̃ sɛk si sɔ̃ si sɛk kɔ̃ nə sɛ si sɑ̃ sɔ̃/", "reviewed": false},
+      {"text": "trois tortues trottaient sur trois toits très étroits", "level": "advanced", "ipa": "/tʁwa tɔʁty tʁɔtɛ syʁ tʁwa twa tʁɛz etʁwa/", "reviewed": false},
+      {"text": "la roue sur la rue roule régulièrement", "level": "advanced", "ipa": "/la ʁu syʁ la ʁy ʁul ʁeɡyljɛʁmɑ̃/", "reviewed": false},
+      {"text": "cinq chiens chassent six chats sauvages", "level": "advanced", "ipa": "/sɛ̃k ʃjɛ̃ ʃas si ʃa sovaʒ/", "reviewed": false}
     ]
   }
 }

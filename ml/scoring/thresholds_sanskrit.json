@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "language": "sanskrit",
+  "calibration_status": "placeholder_hindi_proxy",
+  "word_pass_min": 68.0,
+  "accents": {
+    "standard": {
+      "gop_mean_logp_min": -2.5,
+      "gop_margin_min": -1.5,
+      "accept_accent_variants": false
+    }
+  }
+}

@@ -87,6 +87,11 @@ def test_404_page(client):
 
 def test_languages_and_content(client):
     assert "english" in client.get("/api/languages").get_json()
+    meta_res = client.get("/api/languages/meta")
+    assert meta_res.status_code == 200
+    meta = {m["key"]: m for m in meta_res.get_json()}
+    assert meta["hindi"]["speech_synthesis_locale"] == "hi-IN"
+    assert meta["french"]["speech_synthesis_locale"] == "fr-FR"
     assert client.get("/api/content/english").status_code == 200
     assert client.get("/api/content/klingon").status_code == 404
 

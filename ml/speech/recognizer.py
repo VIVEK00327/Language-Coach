@@ -1,12 +1,10 @@
-"""Spoken phoneme recognition from audio. OWNER: Role 2.
+"""Spoken phoneme recognition from audio across registered languages. OWNER: Role 2.
 
-Features (R2-04, R2-06, Phase 2 Speed):
-- Real phoneme recognition via pretrained wav2vec 2.0 CTC acoustic model on CPU.
-- Configured physical CPU threads (TORCH_NUM_THREADS env var or physical core count).
-- Dummy inference warm-up at server startup.
-- Single forward pass with torch.inference_mode() computing CTC log-probabilities ONCE
-  for both decoding and forced-alignment GOP scoring.
-- Optional dynamic int8 quantization (USE_INT8_QUANTIZATION=1) for benchmark A/B testing.
+Features (R2-04, R2-06, Phase 2/C):
+- Loads per-language phoneme model ID from ml/languages.py (or PHONEME_MODEL_<LANG>).
+- Single-pass torch.inference_mode() computing CTC log-probabilities ONCE.
+- Configures physical CPU threads and startup warm-up.
+- Caches loaded (model_name, quant_flag) singleton cleanly in memory.
 - Mock mode stays intact when USE_MOCK_ML=1.
 """
 import logging
@@ -15,21 +13,21 @@ import threading
 from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
+from ml.languages import DEFAULT_PHONEME_MODEL, get_language_spec
 from ml.reference.phoneme_map import normalize_phonemes
 
 log = logging.getLogger(__name__)
 
-DEFAULT_MODEL_NAME = "facebook/wav2vec2-lv-60-espeak-cv-ft"
+DEFAULT_MODEL_NAME = DEFAULT_PHONEME_MODEL
 
 _MODEL = None
 _PROCESSOR = None
-_QUANTIZED = False
+_CACHED_KEY: Optional[Tuple[str, bool]] = None
 _LOCK = threading.Lock()
 _WARMED_UP = False
 
 
 def _configure_torch_threads() -> int:
-    """Configure PyTorch intra-op CPU threads to physical cores (or TORCH_NUM_THREADS)."""
     try:
         import torch
 
@@ -45,33 +43,57 @@ def _configure_torch_threads() -> int:
 
 
 def reset_model_cache() -> None:
-    """Reset singleton cache (useful when A/B benchmarking int8 quantization vs float32)."""
-    global _MODEL, _PROCESSOR, _QUANTIZED, _WARMED_UP
+    """Reset singleton cache cleanly (used by A/B benchmarks and unit tests)."""
+    global _MODEL, _PROCESSOR, _CACHED_KEY, _WARMED_UP
     with _LOCK:
         _MODEL = None
         _PROCESSOR = None
-        _QUANTIZED = False
+        _CACHED_KEY = None
         _WARMED_UP = False
 
 
-def get_model_and_processor(model_name: Optional[str] = None) -> Tuple[object, object]:
-    """Load and cache wav2vec 2.0 phoneme model + processor on CPU once."""
-    global _MODEL, _PROCESSOR, _QUANTIZED
+def resolve_model_name(language: str = "english", explicit_model: Optional[str] = None) -> str:
+    if explicit_model:
+        return explicit_model
+    try:
+        return get_language_spec(language).get_model_name()
+    except Exception:
+        return os.getenv("PHONEME_MODEL_NAME", "") or DEFAULT_MODEL_NAME
+
+
+def get_model_and_processor(
+    model_name: Optional[str] = None,
+    language: str = "english",
+) -> Tuple[object, object]:
+    """Load and cache the wav2vec 2.0 phoneme model + processor on CPU."""
+    global _MODEL, _PROCESSOR, _CACHED_KEY
+
+    # Allow unit tests to monkeypatch _MODEL / _PROCESSOR directly without a cache key
+    if _MODEL is not None and _PROCESSOR is not None and _CACHED_KEY is None and model_name is None:
+        return _MODEL, _PROCESSOR
+
+    target_model = resolve_model_name(language=language, explicit_model=model_name)
+    if not target_model:
+        raise RuntimeError("PHONEME_MODEL_NAME environment variable is empty.")
 
     want_quant = os.getenv("USE_INT8_QUANTIZATION", "0") in ("1", "true", "True")
-    if _MODEL is not None and _PROCESSOR is not None and _QUANTIZED == want_quant:
+    want_key = (target_model, want_quant)
+
+    if _MODEL is not None and _PROCESSOR is not None and _CACHED_KEY == want_key:
         return _MODEL, _PROCESSOR
 
     with _LOCK:
-        if _MODEL is not None and _PROCESSOR is not None and _QUANTIZED == want_quant:
+        if _MODEL is not None and _PROCESSOR is not None and _CACHED_KEY == want_key:
             return _MODEL, _PROCESSOR
 
-        target_model = model_name or os.getenv("PHONEME_MODEL_NAME", "") or DEFAULT_MODEL_NAME
-        if not target_model:
-            raise RuntimeError("PHONEME_MODEL_NAME environment variable is empty.")
-
         threads = _configure_torch_threads()
-        log.info("Loading speech phoneme model '%s' on CPU (threads=%d, int8=%s)...", target_model, threads, want_quant)
+        log.info(
+            "Loading phoneme model '%s' on CPU (lang=%s, threads=%d, int8=%s)...",
+            target_model,
+            language,
+            threads,
+            want_quant,
+        )
 
         try:
             import torch
@@ -89,7 +111,7 @@ def get_model_and_processor(model_name: Optional[str] = None) -> Tuple[object, o
 
             _PROCESSOR = processor
             _MODEL = model
-            _QUANTIZED = want_quant
+            _CACHED_KEY = want_key
             log.info("Cached phoneme model '%s' successfully.", target_model)
             return _MODEL, _PROCESSOR
         except Exception as exc:
@@ -100,8 +122,8 @@ def get_model_and_processor(model_name: Optional[str] = None) -> Tuple[object, o
             ) from exc
 
 
-def warmup_recognizer(model_name: Optional[str] = None) -> bool:
-    """Pre-load weights and execute a 1-second dummy forward pass at server startup."""
+def warmup_recognizer(model_name: Optional[str] = None, language: str = "english") -> bool:
+    """Pre-load weights and run a 1s dummy pass at server startup."""
     global _WARMED_UP
     use_mock = os.getenv("USE_MOCK_ML", "0") in ("1", "true", "True")
     if use_mock or _WARMED_UP:
@@ -109,7 +131,7 @@ def warmup_recognizer(model_name: Optional[str] = None) -> bool:
 
     import torch
 
-    model, processor = get_model_and_processor(model_name)
+    model, processor = get_model_and_processor(model_name=model_name, language=language)
     dummy = np.zeros(16_000, dtype=np.float32)
     inputs = processor(dummy, sampling_rate=16_000, return_tensors="pt")
     with torch.inference_mode():
@@ -125,17 +147,13 @@ def recognize_phonemes(
     with_confidence: bool = False,
     audio_array: Optional[np.ndarray] = None,
     return_details: bool = False,
+    model_name: Optional[str] = None,
 ) -> Union[
     List[str],
     Tuple[List[str], List[float]],
     Tuple[List[str], List[float], Optional[np.ndarray], Dict[str, int]],
 ]:
-    """Extract spoken IPA phonemes (and optionally log-probabilities & vocab) in one forward pass.
-
-    - Default return: List[str]
-    - with_confidence=True: (phonemes, confidences)
-    - return_details=True: (phonemes, confidences, log_probs_np [T, V], vocab_dict)
-    """
+    """Extract spoken IPA phonemes (and optionally log-probs & vocab) in one forward pass."""
     use_mock = os.getenv("USE_MOCK_ML", "0") in ("1", "true", "True")
     if use_mock:
         mock_phonemes = ["w", "o", "t", "e", "r"]
@@ -162,16 +180,15 @@ def recognize_phonemes(
                 return [], []
             return []
 
-        model, processor = get_model_and_processor()
+        model, processor = get_model_and_processor(model_name=model_name, language=language)
 
         import torch
 
         inputs = processor(normed, sampling_rate=16_000, return_tensors="pt")
         with torch.inference_mode():
-            logits = model(inputs.input_values).logits  # [1, T, vocab_size]
+            logits = model(inputs.input_values).logits
 
-        # Compute log-probabilities ONCE and reuse for decoding + GOP forced alignment
-        log_probs_t = torch.log_softmax(logits, dim=-1)[0]  # [T, vocab_size]
+        log_probs_t = torch.log_softmax(logits, dim=-1)[0]
         probs_t = torch.exp(log_probs_t)
         predicted_ids = torch.argmax(log_probs_t, dim=-1).cpu().numpy()
 

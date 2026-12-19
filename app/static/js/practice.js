@@ -15,6 +15,8 @@
     wordSel: document.getElementById("word"),
     accentSel: document.getElementById("accent-select"),
     targetDisplay: document.getElementById("target-display"),
+    targetHint: document.getElementById("target-hint"),
+    voiceNotice: document.getElementById("voice-notice"),
     listenBtn: document.getElementById("listen"),
     recordBtn: document.getElementById("record"),
     stopBtn: document.getElementById("stop"),
@@ -76,6 +78,13 @@
   if (!DOM.langSel) return;
 
   var VOICE_LANGS = { english: "en-US", hindi: "hi-IN", sanskrit: "hi-IN", french: "fr-FR" };
+  var ACCENT_LABELS = {
+    standard: "Standard (strict)",
+    lenient: "Lenient",
+    indian_english: "Indian English accepted"
+  };
+  var langMetaMap = {};
+  var wordItemMap = {};
   var MAX_REC_SEC = VAD_CONFIG.HARD_LIMIT_MS / 1000.0;
   var TIMER_C = 188.5;
   var SCORE_C = 314.15;
@@ -314,18 +323,46 @@
   function clearError() { if (DOM.errorBanner) DOM.errorBanner.classList.add("hidden"); }
   if (DOM.errorClose) DOM.errorClose.addEventListener("click", clearError);
 
-  /* ---- Content Loading ---- */
+  /* ---- Content Loading (Registry Driven) ---- */
+  function syncAccentOptions(lang) {
+    if (!DOM.accentSel) return;
+    var meta = langMetaMap[lang];
+    var modes = (meta && meta.accent_modes) ? meta.accent_modes : ["standard"];
+    var savedAccent = readPref("lc-accent-" + lang, modes[0]);
+    DOM.accentSel.innerHTML = modes.map(function (m) {
+      var label = ACCENT_LABELS[m] || m;
+      return '<option value="' + m + '">' + label + "</option>";
+    }).join("");
+    if (modes.indexOf(savedAccent) >= 0) DOM.accentSel.value = savedAccent;
+  }
+
   async function loadLanguages() {
     try {
-      var res = await fetch("/api/languages");
-      if (!res.ok) throw new Error("Could not load languages list");
-      var langs = await res.json();
-      DOM.langSel.innerHTML = langs.map(function (l) {
-        return '<option value="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + "</option>";
-      }).join("");
+      var res = await fetch("/api/languages/meta");
+      if (res.ok) {
+        var metaList = await res.json();
+        metaList.forEach(function (m) {
+          langMetaMap[m.key] = m;
+          VOICE_LANGS[m.key] = m.speech_synthesis_locale || "en-US";
+        });
+        DOM.langSel.innerHTML = metaList.map(function (m) {
+          return '<option value="' + m.key + '">' + m.display_name + " (" + m.native_name + ")</option>";
+        }).join("");
+      } else {
+        var fallbackRes = await fetch("/api/languages");
+        if (!fallbackRes.ok) throw new Error("Could not load languages list");
+        var langs = await fallbackRes.json();
+        DOM.langSel.innerHTML = langs.map(function (l) {
+          return '<option value="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + "</option>";
+        }).join("");
+      }
       var urlP = new URLSearchParams(window.location.search);
       var reqL = urlP.get("lang");
-      if (reqL && langs.indexOf(reqL.toLowerCase()) >= 0) DOM.langSel.value = reqL.toLowerCase();
+      if (reqL) {
+        var opt = DOM.langSel.querySelector('option[value="' + reqL.toLowerCase() + '"]');
+        if (opt) DOM.langSel.value = reqL.toLowerCase();
+      }
+      syncAccentOptions(DOM.langSel.value);
       await loadWords();
     } catch (err) {
       showError("Network Error", "Failed to load languages: " + err.message);
@@ -335,11 +372,14 @@
   async function loadWords() {
     try {
       var lang = DOM.langSel.value;
+      syncAccentOptions(lang);
       var res = await fetch("/api/content/" + lang);
       if (!res.ok) throw new Error("Could not load words for " + lang);
       var data = await res.json();
       var items = Object.values(data.levels || {}).flat();
+      wordItemMap = {};
       DOM.wordSel.innerHTML = items.map(function (i) {
+        wordItemMap[i.text] = i;
         return '<option value="' + i.text + '">' + i.text + "</option>";
       }).join("");
       updateTarget();
@@ -349,23 +389,72 @@
   }
 
   function updateTarget() {
-    if (DOM.targetDisplay) DOM.targetDisplay.textContent = DOM.wordSel.value || "—";
+    if (!DOM.targetDisplay) return;
+    var text = DOM.wordSel.value || "—";
+    var lang = DOM.langSel.value;
+    var meta = langMetaMap[lang] || {};
+    DOM.targetDisplay.textContent = text;
+    DOM.targetDisplay.classList.toggle("devanagari", meta.script === "Devanagari" || lang === "hindi" || lang === "sanskrit");
+
+    if (DOM.targetHint) {
+      var item = wordItemMap[text] || {};
+      var parts = [];
+      if (item.transliteration) parts.push(item.transliteration);
+      if (item.ipa) parts.push(item.ipa);
+      if (parts.length) {
+        DOM.targetHint.textContent = parts.join("  •  ");
+        DOM.targetHint.classList.remove("hidden");
+      } else {
+        DOM.targetHint.classList.add("hidden");
+      }
+    }
+    if (DOM.voiceNotice) DOM.voiceNotice.classList.add("hidden");
   }
 
   DOM.langSel.addEventListener("change", loadWords);
   DOM.wordSel.addEventListener("change", updateTarget);
+  if (DOM.accentSel) {
+    DOM.accentSel.addEventListener("change", function () {
+      savePref("lc-accent-" + DOM.langSel.value, DOM.accentSel.value);
+    });
+  }
 
-  /* ---- Speech Synthesis ---- */
+  /* ---- Speech Synthesis with Registry Voice Availability Check ---- */
   if (DOM.listenBtn) {
     DOM.listenBtn.addEventListener("click", function () {
       var text = DOM.wordSel.value;
-      if (!text || !("speechSynthesis" in window)) return;
+      if (!text || !("speechSynthesis" in window)) {
+        if (DOM.voiceNotice) {
+          DOM.voiceNotice.textContent = "Speech synthesis is unavailable in this browser.";
+          DOM.voiceNotice.classList.remove("hidden");
+        }
+        return;
+      }
+      var lang = DOM.langSel.value;
+      var meta = langMetaMap[lang] || {};
+      var targetLocale = meta.speech_synthesis_locale || VOICE_LANGS[lang] || "en-US";
+      var prefix = targetLocale.split("-")[0].toLowerCase();
+
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      var hasMatch = voices.some(function (v) {
+        return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0;
+      });
+
+      if (DOM.voiceNotice) {
+        if (meta.speech_synthesis_note) {
+          DOM.voiceNotice.textContent = meta.speech_synthesis_note;
+          DOM.voiceNotice.classList.remove("hidden");
+        } else if (voices.length > 0 && !hasMatch) {
+          DOM.voiceNotice.textContent = "No native '" + targetLocale + "' voice installed in this browser; fallback audio may sound accented.";
+          DOM.voiceNotice.classList.remove("hidden");
+        } else {
+          DOM.voiceNotice.classList.add("hidden");
+        }
+      }
+
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = VOICE_LANGS[DOM.langSel.value] || "en-US";
-      if (DOM.langSel.value === "sanskrit" && DOM.statusDiv) {
-        DOM.statusDiv.textContent = "Playing reference audio (Hindi voice approximation for Sanskrit).";
-      }
+      u.lang = targetLocale;
       u.onstart = function () { DOM.listenBtn.classList.add("playing"); };
       u.onend = function () { DOM.listenBtn.classList.remove("playing"); };
       u.onerror = function (e) { DOM.listenBtn.classList.remove("playing"); showError("Playback Error", e.error); };

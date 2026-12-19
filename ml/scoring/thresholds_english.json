@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "language": "english",
+  "calibration_status": "default_uncalibrated_until_bench_clips_added",
+  "word_pass_min": 72.0,
+  "accents": {
+    "standard": {
+      "gop_mean_logp_min": -2.2,
+      "gop_margin_min": -1.2,
+      "accept_accent_variants": false
+    },
+    "lenient": {
+      "gop_mean_logp_min": -3.1,
+      "gop_margin_min": -2.0,
+      "accept_accent_variants": true
+    },
+    "indian_english": {
+      "gop_mean_logp_min": -2.6,
+      "gop_margin_min": -1.5,
+      "accept_accent_variants": true
+    }
+  }
+}

@@ -1,17 +1,17 @@
 """Fast "Heard Text" transcription engine powered by faster-whisper (int8, CPU). OWNER: Role 2.
 
-Features (Phase 3 / Phase 4):
-- Uses faster-whisper (default: base, compute_type="int8") cached once as a CPU singleton.
-- Returns normalized heard text and whether it matches the target word/phrase.
-- When USE_MOCK_ML=1 or Whisper fails softly, degrades gracefully without breaking pipeline.
+Reads ISO language codes directly from `ml/languages.py` so Hindi yields Devanagari
+script (`hi`), French yields accented French text (`fr`), and English yields `en`.
 """
 import logging
 import os
 import re
 import threading
+import unicodedata
 from typing import Dict, Optional, Union
 
 import numpy as np
+from ml.languages import get_language_spec
 
 log = logging.getLogger(__name__)
 
@@ -19,21 +19,14 @@ _WHISPER_MODEL = None
 _WHISPER_SIZE = None
 _WHISPER_LOCK = threading.Lock()
 
-_LANG_TO_ISO = {
-    "english": "en",
-    "hindi": "hi",
-    "french": "fr",
-    "sanskrit": "hi",
-}
-
 
 def _normalize_text(text: str) -> str:
-    cleaned = re.sub(r"[^\w\s]", "", (text or "").lower(), flags=re.UNICODE)
+    normed = unicodedata.normalize("NFKC", text or "").lower()
+    cleaned = re.sub(r"[^\w\s]", "", normed, flags=re.UNICODE)
     return " ".join(cleaned.split())
 
 
 def words_match(target_text: str, heard_text: str) -> bool:
-    """Compare target phrase and Whisper transcript cleanly ignoring case and punctuation."""
     t_norm = _normalize_text(target_text)
     h_norm = _normalize_text(heard_text)
     if not t_norm or not h_norm:
@@ -71,14 +64,17 @@ def transcribe_audio(
     language: str = "english",
     model_size: Optional[str] = None,
 ) -> Dict[str, Optional[Union[str, bool]]]:
-    """Return {heard_text, heard_match, whisper_model} quickly for voice-assistant feedback."""
+    """Return {heard_text, heard_match, whisper_model, whisper_lang} using registry language codes."""
     use_mock = os.getenv("USE_MOCK_ML", "0") in ("1", "true", "True")
+    iso_lang = get_language_spec(language).whisper_code if language else "en"
+
     if use_mock:
         heard = target_text.strip() or "water"
         return {
             "heard_text": heard,
             "heard_match": words_match(target_text, heard) if target_text else True,
             "whisper_model": "mock",
+            "whisper_lang": iso_lang,
         }
 
     try:
@@ -90,8 +86,6 @@ def transcribe_audio(
             audio = np.asarray(audio_or_path, dtype=np.float32)
 
         model = _get_whisper_model(model_size)
-        iso_lang = _LANG_TO_ISO.get(language.lower().strip(), "en")
-
         segments, _ = model.transcribe(
             audio,
             language=iso_lang,
@@ -105,6 +99,7 @@ def transcribe_audio(
             "heard_text": heard,
             "heard_match": words_match(target_text, heard) if target_text else None,
             "whisper_model": os.getenv("WHISPER_MODEL_SIZE", "base"),
+            "whisper_lang": iso_lang,
         }
     except Exception as exc:
         log.warning("faster-whisper transcription unavailable (%s)", exc)
@@ -112,4 +107,5 @@ def transcribe_audio(
             "heard_text": "",
             "heard_match": None,
             "whisper_model": "unavailable",
+            "whisper_lang": iso_lang,
         }

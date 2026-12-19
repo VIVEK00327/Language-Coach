@@ -87,12 +87,14 @@ def assess(
         log_probs=log_probs,
         vocab=vocab,
         accent_mode=accent,
+        language=language,
     )
     feedback = generate_feedback(
         word_results,
         heard_text=heard_text,
         heard_match=heard_match,
         target_text=target_text,
+        language=language,
     )
     t_score = time.perf_counter() - t0
     log.info("Stage [scoring:%s] took %.4f s for '%s' (%s)", scoring_method, t_score, target_text, language)

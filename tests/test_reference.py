@@ -1,7 +1,13 @@
 """Tests for real reference phonemes (R3-02). Requires espeak-ng installed."""
 import os
 import pytest
-from ml.reference.reference_phonemes import get_reference_phonemes, SUPPORTED
+from ml.reference.reference_phonemes import (
+    get_reference_phonemes,
+    get_reference_phonemes_per_word,
+    get_reference_alternatives,
+    clean_input_text,
+    SUPPORTED,
+)
 
 
 class TestMockFallback:
@@ -60,13 +66,30 @@ class TestRealPhonemes:
 
     def test_french(self):
         result = get_reference_phonemes("bonjour", "french")
-        assert isinstance(result, list)
-        assert len(result) > 0
+        assert "ʁ" in result
+        assert "ɔ̃" in result
+
+        # Whole-sentence liaison: 'les amis' -> 'lez' + 'ami'
+        per_word = get_reference_phonemes_per_word("les amis", "french")
+        assert len(per_word) == 2
+        assert per_word[0][-1] == "z"
 
     def test_hindi(self):
-        result = get_reference_phonemes("namaste", "hindi")
-        assert isinstance(result, list)
-        assert len(result) > 0
+        # Unicode zero-width chars stripped cleanly on Devanagari input
+        cleaned = clean_input_text("पा\u200bनी\ufeff")
+        assert "\u200b" not in cleaned and "\ufeff" not in cleaned
+
+        result = get_reference_phonemes("पानी", "hindi")
+        assert result == ["p", "aː", "n", "i"]
+
+        # Aspirated + retroflex preservation
+        assert "ɡʰ" in get_reference_phonemes("घर", "hindi")
+        assert "r." in get_reference_phonemes("सड़क", "hindi")
+
+    def test_english_us_and_gb_alternatives(self):
+        alts = get_reference_alternatives("water", "english")
+        varieties = [v for v, _ in alts]
+        assert "en-us" in varieties and "en-gb" in varieties
 
     def test_unsupported_language(self):
         with pytest.raises(ValueError):

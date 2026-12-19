@@ -1,34 +1,42 @@
 {
   "language": "sanskrit",
-  "note": "Sanskrit list must be checked by a native speaker or teacher. Targets visarga (ः), anusvara (ं), vowel length (अ vs आ, इ vs ई, उ vs ऊ), and retroflex-dental distinctions.",
+  "note": "Sanskrit list must be checked by a native speaker or teacher. Targets visarga (ः), anusvara (ं), vowel length, and retroflex-dental distinctions.",
   "levels": {
     "beginner": [
-      {"text": "नमः"},
-      {"text": "सत्यम्"},
-      {"text": "धर्मः"},
-      {"text": "ज्ञानम्"},
-      {"text": "विद्या"},
-      {"text": "शान्तिः"},
-      {"text": "गुरुः"},
-      {"text": "सूर्यः"},
-      {"text": "कृष्णः"},
-      {"text": "मतिः"}
+      {"text": "नमः", "level": "beginner", "transliteration": "namah", "ipa": "/nəməh/", "reviewed": false},
+      {"text": "सत्यम्", "level": "beginner", "transliteration": "satyam", "ipa": "/sətjəm/", "reviewed": false},
+      {"text": "धर्मः", "level": "beginner", "transliteration": "dharmah", "ipa": "/dʰərməh/", "reviewed": false},
+      {"text": "ज्ञानम्", "level": "beginner", "transliteration": "jnanam", "ipa": "/ɡjaːnəm/", "reviewed": false},
+      {"text": "विद्या", "level": "beginner", "transliteration": "vidya", "ipa": "/ʋɪdjaː/", "reviewed": false},
+      {"text": "शान्तिः", "level": "beginner", "transliteration": "shantih", "ipa": "/ʃaːntɪh/", "reviewed": false},
+      {"text": "गुरुः", "level": "beginner", "transliteration": "guruh", "ipa": "/ɡʊɾʊh/", "reviewed": false},
+      {"text": "सूर्यः", "level": "beginner", "transliteration": "suryah", "ipa": "/suːɾjəh/", "reviewed": false},
+      {"text": "कृष्णः", "level": "beginner", "transliteration": "krishnah", "ipa": "/krɪʂɳəh/", "reviewed": false},
+      {"text": "मतिः", "level": "beginner", "transliteration": "matih", "ipa": "/mətɪh/", "reviewed": false},
+      {"text": "जलम्", "level": "beginner", "transliteration": "jalam", "ipa": "/ɟələm/", "reviewed": false},
+      {"text": "फलम्", "level": "beginner", "transliteration": "phalam", "ipa": "/pʰələm/", "reviewed": false}
     ],
     "intermediate": [
-      {"text": "सत्यमेव जयते नानृतम्"},
-      {"text": "विद्या ददाति विनयम्"},
-      {"text": "वसुधैव कुटुम्बकम्"},
-      {"text": "अहिंसा परमो धर्मः"},
-      {"text": "जननी जन्मभूमिश्च स्वर्गादपि गरीयसी"},
-      {"text": "योगः कर्मसु कौशलम्"},
-      {"text": "सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः"}
+      {"text": "सत्यमेव जयते नानृतम्", "level": "intermediate", "transliteration": "satyameva jayate nanritam", "ipa": "/sətjəmeːʋə ɟəjəteː/", "reviewed": false},
+      {"text": "विद्या ददाति विनयम्", "level": "intermediate", "transliteration": "vidya dadati vinayam", "ipa": "/ʋɪdjaː dədaːtɪ ʋɪnəjəm/", "reviewed": false},
+      {"text": "वसुधैव कुटुम्बकम्", "level": "intermediate", "transliteration": "vasudhaiva kutumbakam", "ipa": "/ʋəsʊdʰɛːʋə kʊʈʊmbəkəm/", "reviewed": false},
+      {"text": "अहिंसा परमो धर्मः", "level": "intermediate", "transliteration": "ahimsa paramo dharmah", "ipa": "/əhɪmsaː pəɾəmoː dʰəɾməh/", "reviewed": false},
+      {"text": "जननी जन्मभूमिश्च स्वर्गादपि गरीयसी", "level": "intermediate", "transliteration": "janani janmabhumishcha swargadapi gariyasi", "ipa": "/ɟənəniː ɟənməbʰuːmɪʃcə/", "reviewed": false},
+      {"text": "योगः कर्मसु कौशलम्", "level": "intermediate", "transliteration": "yogah karmasu kaushalam", "ipa": "/joːɡəh kəɾməsʊ kɔːʃələm/", "reviewed": false},
+      {"text": "सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः", "level": "intermediate", "transliteration": "sarve bhavantu sukhinah", "ipa": "/səɾʋeː bʰəʋəntʊ sʊkʰɪnəh/", "reviewed": false},
+      {"text": "अन्नं बहु कुर्वीत तद् व्रतम्", "level": "intermediate", "transliteration": "annam bahu kurvita tad vratam", "ipa": "/ənnəm bəhʊ kʊɾʋiːtə/", "reviewed": false},
+      {"text": "आलस्यं हि मनुष्याणां शरीरस्थो महान् रिपुः", "level": "intermediate", "transliteration": "aalasyam hi manushyanam", "ipa": "/aːləsjəm hɪ mənʊʂjaːɳaːm/", "reviewed": false},
+      {"text": "उद्यमेन हि सिध्यन्ति कार्याणि न मनोरथैः", "level": "intermediate", "transliteration": "udyamena hi sidhyanti karyani", "ipa": "/ʊdjəmeːnə hɪ sɪdʰjəntɪ/", "reviewed": false}
     ],
     "advanced": [
-      {"text": "असतो मा सद्गमय तमसो मा ज्योतिर्गमय मृत्योर्मा अमृतं गमय"},
-      {"text": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्"},
-      {"text": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि"},
-      {"text": "वागर्थाविव संपृक्तौ वागर्थप्रतिपत्तये जगतः पितरौ वन्दे पार्वतीपरमेश्वरौ"},
-      {"text": "ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते पूर्णस्य पूर्णमादाय पूर्णमेवावशिष्यते"}
+      {"text": "असतो मा सद्गमय तमसो मा ज्योतिर्गमय मृत्योर्मा अमृतं गमय", "level": "advanced", "transliteration": "asato ma sadgamaya", "ipa": "/əsətoː maː sədɡəməjə/", "reviewed": false},
+      {"text": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्", "level": "advanced", "transliteration": "yada yada hi dharmasya glanirbhavati bharata", "ipa": "/jədaː jədaː hɪ dʰəɾməsjə/", "reviewed": false},
+      {"text": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि", "level": "advanced", "transliteration": "karmanyevadhikaraste ma phaleshu kadachana", "ipa": "/kəɾməɳjeːʋaːdʰɪkaːɾəsteː/", "reviewed": false},
+      {"text": "वागर्थाविव संपृक्तौ वागर्थप्रतिपत्तये जगतः पितरौ वन्दे पार्वतीपरमेश्वरौ", "level": "advanced", "transliteration": "vagarthaviva sampriktau", "ipa": "/ʋaːɡəɾtʰaːʋɪʋə səmpɾɪktɔː/", "reviewed": false},
+      {"text": "ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते पूर्णस्य पूर्णमादाय पूर्णमेवावशिष्यते", "level": "advanced", "transliteration": "om purnamadah purnamidam", "ipa": "/oːm puːɾɳəmədəh/", "reviewed": false},
+      {"text": "मूकं करोति वाचालं पङ्गुं लङ्घयते गिरिम् यत्कृपा तमहं वन्दे परमानन्दमाधवम्", "level": "advanced", "transliteration": "mukam karoti vachalam", "ipa": "/muːkəm kəɾoːtɪ ʋaːcaːləm/", "reviewed": false},
+      {"text": "त्वमेव माता च पिता त्वमेव त्वमेव बन्धुश्च सखा त्वमेव", "level": "advanced", "transliteration": "tvameva mata cha pita tvameva", "ipa": "/tʋəmeːʋə maːtaː cə pɪtaː/", "reviewed": false},
+      {"text": "न चोरहार्यं न च राजहार्यं न भ्रातृभाज्यं न च भारकारि", "level": "advanced", "transliteration": "na choraharyam na cha rajaharyam", "ipa": "/nə coːɾəhaːɾjəm nə cə ɾaːɟəhaːɾjəm/", "reviewed": false}
     ]
   }
 }

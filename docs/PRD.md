@@ -50,16 +50,16 @@ Mocks of the first two exist so everyone works in parallel from day 1 (`USE_MOCK
 **DB:** table `attempts(id, created_at, language, target_text, overall_score, result_json)`.
 
 ## 5. Languages
-Order: English -> French -> Hindi -> Sanskrit.
-| Language | Expected phonemes | Recognition | Risk | Current Status |
-|---|---|---|---|---|
-| English | eSpeak NG (`en-us`) via `phonemizer` | `facebook/wav2vec2-lv-60-espeak-cv-ft` (CPU cached) | Low | **Functional** |
-| French | eSpeak NG (`fr-fr`) via `phonemizer` | wav2vec 2.0 multilingual / Whisper | Low | Reference ready; ASR in progress |
-| Hindi | eSpeak NG (`hi`) via `phonemizer` | Whisper / wav2vec 2.0 | Medium | Reference ready; ASR in progress |
-| Sanskrit | Rule-based Devanagari G2P (eSpeak `hi`/`sa` proxy) | Multilingual phoneme model approximation | **High** | Hindi G2P proxy active; rule G2P in dev |
+Registry: `ml/languages.py` (single source of truth). Order: English -> Hindi -> French -> Sanskrit.
+| Language | Native Script | Expected phonemes (eSpeak NG) | Whisper Code | Accent Modes | Model Config | Current Status |
+|---|---|---|---|---|---|---|
+| English | Latin | `en-us`, `en-gb` (best match) | `en` | `standard`, `lenient`, `indian_english` | `facebook/wav2vec2-lv-60-espeak-cv-ft` | **Functional** |
+| Hindi | Devanagari | `hi` (Unicode NFKC + ZW-stripped) | `hi` | `standard` | `PHONEME_MODEL_HINDI` (`lv-60` cached; `xlsr-53` A/B ready) | **Functional** (30 items, native review pending) |
+| French | Latin | `fr-fr` (whole-sentence liaison/elision) | `fr` | `standard`, `lenient` (`/ʁ/` variants) | `PHONEME_MODEL_FRENCH` (`lv-60` cached; `xlsr-53` A/B ready) | **Functional** (30 items, native review pending) |
+| Sanskrit | Devanagari | `hi` eSpeak proxy (rule G2P planned) | `hi` (`sa-IN` fallback note) | `standard` | `PHONEME_MODEL_SANSKRIT` | **Placeholder** (30 items, teacher review pending) |
 
 Sanskrit: no off-the-shelf ASR or large labeled corpora exist; do not train one from scratch. Rule-based G2P is realistic due to regular Devanagari phonology (vowel lengths, aspiration, retroflex vs dental, anusvara, visarga). Reference audio is recorded from native speakers/teachers.
-Content files: `data/content/<language>.json` with `levels: {beginner, intermediate, advanced}` of `{text, note?}` (22+ items per language completed).
+Content files: `data/content/<language>.json` validated by `scripts/validate_content.py` (`30` unique items per language across `beginner`/`intermediate`/`advanced` with `transliteration`/`ipa` hints and `"reviewed": false`).
 
 ### Datasets for Evaluation
 | Dataset | Target Languages | Primary Purpose | Status / Licensing |

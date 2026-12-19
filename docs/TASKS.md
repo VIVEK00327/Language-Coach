@@ -42,9 +42,9 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 | R2-04 | Real `recognize_phonemes` for English with a pretrained phoneme model on CPU; mock stays as fallback (`USE_MOCK_ML=1`) | W2 | R2-02 | DONE (2026-11-27) |
 | R2-05 | Compare candidate models on speed/accuracy; record result in PRD section 9 | W2 | R2-04 | TODO |
 | R2-06 | Robustness: noise, short clips, silence, different mics; load model once and cache on CPU | W3 | R2-04 | DONE (2026-11-27) |
-| R2-07 | Try French; report what works | W3 | R2-04 | TODO |
+| R2-07 | Try French; report what works | W3 | R2-04 | DONE (2026-12-19) |
 | R2-08 | Hand final English recognizer to R1; document models and how to run; write report section with R5 | W4 | R2-06 | DONE (2026-11-28) |
-| R2-09 | (Dec+) Hindi, French; Sanskrit approach with R3; optional fine-tune on Colab/Kaggle; speed tuning | Dec-Feb | R2-08 | TODO |
+| R2-09 | (Dec+) Hindi, French; Sanskrit approach with R3; optional fine-tune on Colab/Kaggle; speed tuning | Dec-Feb | R2-08 | DOING (multi-lang registry/ASR wired; real-clip A/B pending) |
 
 ## R3: Reference phonemes + scoring
 | ID | Task | Week | Needs | Status |
@@ -85,4 +85,4 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 | R5-07 | Report outline (Intro, Literature, Requirements, Design, Implementation, Evaluation, Conclusion) | W2 | R5-01 | DONE (2026-11-26) |
 | R5-08 | User testing protocol with 5-10 people + short feedback form | W4 | R1-07 | DONE (2026-11-26) |
 | R5-09 | Report draft in `docs/report/` with architecture + flow diagrams | W4 | R5-07 | DONE (2026-11-26) |
-| R5-10 | (Dec+) Grow lists to 100+ per language; full evaluation per language (Feb); record Sanskrit reference clips; final report | Dec-Apr | R5-09 | TODO |
+| R5-10 | (Dec+) Grow lists to 100+ per language; full evaluation per language (Feb); record Sanskrit reference clips; final report | Dec-Apr | R5-09 | DOING (30+ items w/ hints+reviewed flags & validator added) |

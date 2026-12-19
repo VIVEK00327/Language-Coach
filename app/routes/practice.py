@@ -13,7 +13,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify, render_template, request
 from app import db
 from ml.pipeline import assess
-from ml.reference.reference_phonemes import SUPPORTED
+from ml.languages import SUPPORTED_LANGUAGES, get_language_spec, list_languages_metadata
 from ml.speech.audio_utils import load_audio, check_audio_quality
 from ml.speech.transcriber import transcribe_audio
 
@@ -22,8 +22,7 @@ log = logging.getLogger(__name__)
 bp = Blueprint("practice", __name__)
 CONTENT_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "content"
 DEBUG_AUDIO_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "raw" / "debug"
-
-VALID_ACCENTS = {"standard", "lenient", "indian_english"}
+SUPPORTED = SUPPORTED_LANGUAGES
 
 
 def _save_and_validate_wav(audio_file):
@@ -85,6 +84,12 @@ def languages():
     return jsonify(SUPPORTED)
 
 
+@bp.get("/api/languages/meta")
+def languages_meta():
+    """Return registry metadata (locales, accent modes, script, TTS notes)."""
+    return jsonify(list_languages_metadata())
+
+
 @bp.get("/api/content/<language>")
 def content(language):
     path = CONTENT_DIR / f"{language}.json"
@@ -139,12 +144,13 @@ def assess_route():
     audio = request.files.get("audio")
     language = request.form.get("language", "english").lower().strip()
     text = request.form.get("text", "").strip()
-    accent = request.form.get("accent", os.getenv("TARGET_ACCENT", "standard")).lower().strip()
-    if accent not in VALID_ACCENTS:
-        accent = "standard"
-
     if not text or language not in SUPPORTED:
         return jsonify({"error": "text and a supported language are required"}), 400
+
+    spec = get_language_spec(language)
+    accent = request.form.get("accent", os.getenv("TARGET_ACCENT", "standard")).lower().strip()
+    if accent not in spec.accent_modes:
+        accent = spec.accent_modes[0] if spec.accent_modes else "standard"
 
     tmp_path, raw_audio, err_resp = _save_and_validate_wav(audio)
     try:
