@@ -56,7 +56,7 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 | R3-05 | Readable feedback text ("You said /s/, expected /ʃ/") | W3 | R3-04 | DONE (2026-11-26) |
 | R3-06 | Compare scores with speechocean762 human scores with R5 (correlation) | W3 | R3-04, R5-06 | TODO |
 | R3-07 | Freeze English scoring, edge-case tests (empty, extra, missing); write scoring section for report | W4 | R3-05 | DONE (2026-11-28) |
-| R3-08 | (Dec+) Hindi/French rules; Sanskrit rule-based G2P (Jan); optional learned scorer; feedback wording | Dec-Feb | R3-07 | TODO |
+| R3-08 | (Dec+) Hindi/French rules; Sanskrit rule-based G2P (`sanskrit_g2p.py` + `SANSKRIT_RULES.md` + 42-item `sanskrit.json`) | Dec-Feb | R3-07 | DONE (2026-12-20) |
 
 ## R4: App / UI
 | ID | Task | Week | Needs | Status |

@@ -17,6 +17,7 @@ from typing import Dict, List, Tuple
 
 from ml.languages import SUPPORTED_LANGUAGES, get_language_spec
 from ml.reference.phoneme_map import normalize_phonemes
+from ml.reference import sanskrit_g2p
 
 log = logging.getLogger(__name__)
 
@@ -90,6 +91,9 @@ def get_reference_phonemes(text: str, language: str, variety: str = "") -> List[
     if _is_mock_enabled():
         return _phonemize_mock(text)
 
+    if spec.key == "sanskrit":
+        return sanskrit_g2p.text_to_phonemes(text)
+
     lang_code = variety or spec.espeak_voice
     clean = clean_input_text(text)
     if not clean:
@@ -109,6 +113,9 @@ def get_reference_phonemes_per_word(
     spec = get_language_spec(language)
     if _is_mock_enabled():
         return [_phonemize_mock(w) for w in text.strip().split() if w]
+
+    if spec.key == "sanskrit":
+        return sanskrit_g2p.text_to_phonemes_per_word(text)
 
     clean = clean_input_text(text)
     if not clean:
