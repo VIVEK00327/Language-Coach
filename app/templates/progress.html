@@ -1,88 +1,113 @@
 {% extends "base.html" %}
-
-{% block title %}Progress Dashboard — Language Coach{% endblock %}
+{% block title %}Progress — Language Coach{% endblock %}
 
 {% block content %}
 <div class="progress-shell">
-  <div class="dashboard-header" data-reveal>
+  <header class="progress-header">
     <div>
-      <h1 class="dashboard-title">Progress <em class="serif-accent gradient-text">Overview</em></h1>
-      <p class="dashboard-subtitle">Local pronunciation history, weighted score trend, and language milestones saved in SQLite.</p>
+      <h1>Your Progress <span id="progress-profile-name" class="profile-badge">Guest</span></h1>
+      <p>Real practice history, weak-sound analytics, and 30-day consistency.</p>
     </div>
-    <a href="/practice" class="btn btn-primary btn-sm">
-      <span>New Practice Session</span>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>
-    </a>
-  </div>
+    <div class="progress-filters">
+      <select id="progress-lang-filter" class="glass-select" aria-label="Filter by language">
+        <option value="">All languages</option>
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="french">French</option>
+        <option value="sanskrit">Sanskrit</option>
+      </select>
+      <select id="progress-days-filter" class="glass-select" aria-label="Filter by date range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="">All time</option>
+      </select>
+      <a id="export-csv-btn" class="btn btn-secondary btn-sm" href="/api/attempts.csv" download="attempts.csv">Export CSV</a>
+      <a href="/practice" class="btn btn-primary btn-sm">Practice Now</a>
+    </div>
+  </header>
 
-  <!-- Row 1: Summary Stat Cards in One Row -->
-  <section class="stats-grid" aria-label="Summary statistics">
-    <article class="glass-card stat-card" data-reveal data-reveal-delay="0">
+  <section id="stats-grid" class="stats-grid stats-grid-4" aria-label="Summary statistics">
+    <div class="glass-card stat-card">
       <span class="stat-label">Total Attempts</span>
-      <span id="stat-total" class="stat-value gradient-text">0</span>
-      <span class="stat-hint">Recorded practice attempts</span>
-    </article>
-
-    <article class="glass-card stat-card" data-reveal data-reveal-delay="60">
+      <span id="stat-total" class="stat-value">0</span>
+    </div>
+    <div class="glass-card stat-card">
       <span class="stat-label">Average Score</span>
-      <span id="stat-average" class="stat-value gradient-text">0%</span>
-      <span class="stat-hint">Across all languages</span>
-    </article>
-
-    <article class="glass-card stat-card" data-reveal data-reveal-delay="120">
-      <span class="stat-label">Top Language</span>
-      <span id="stat-top-lang" class="stat-value">—</span>
-      <span class="stat-hint">Most practiced language</span>
-    </article>
+      <span id="stat-average" class="stat-value">—</span>
+    </div>
+    <div class="glass-card stat-card">
+      <span class="stat-label">Best Score</span>
+      <span id="stat-best" class="stat-value">—</span>
+    </div>
+    <div class="glass-card stat-card">
+      <span class="stat-label">Current Streak</span>
+      <span id="stat-streak" class="stat-value">0d</span>
+    </div>
   </section>
 
-  <!-- Row 2: Chart + Scrollable History Table Side-by-Side on Wide Screens -->
-  <div class="progress-split">
-    <section class="glass-card chart-card" data-reveal aria-label="Score trend chart">
-      <h2 class="section-heading-sm">Score Over Time</h2>
-      <div class="chart-container">
-        <canvas id="score-chart" aria-label="Line chart showing score trends"></canvas>
+  <div id="progress-split" class="progress-split">
+    <section class="glass-card chart-card">
+      <div class="card-header-row">
+        <h2>Score Trend</h2>
+        <span id="chart-summary" class="muted-text"></span>
       </div>
-      <p id="chart-empty" class="chart-empty hidden">Record at least 2 attempts to draw your pronunciation trend curve.</p>
+      <div id="chart-container" class="chart-box">
+        <svg id="score-chart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Pronunciation score trend line chart"></svg>
+        <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+        <p id="chart-empty" class="empty-state hidden">Record a few words to see your score trend.</p>
+      </div>
     </section>
 
-    <section class="glass-card history-detail-card" data-reveal aria-label="Detailed practice history">
-      <div class="table-header-row">
-        <h2 class="section-heading-sm">All Practice Sessions</h2>
-        <button id="refresh-history" class="btn btn-secondary btn-sm" type="button" aria-label="Refresh history table">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-          <span>Refresh</span>
-        </button>
+    <section class="glass-card weak-card">
+      <div class="card-header-row">
+        <h2>Weak Sounds</h2>
+        <span class="muted-text">Min 5 attempts</span>
       </div>
+      <div id="weak-sounds-list" class="weak-sounds-list"></div>
+      <p id="weak-empty" class="empty-state hidden">Practise at least 5 sounds per phoneme to identify weak sounds.</p>
+    </section>
+  </div>
 
-      <div id="progress-empty" class="history-empty">
-        <p>No practice attempts recorded yet.</p>
-        <a href="/practice" class="btn btn-primary btn-sm" style="margin-top:.85rem">Start Your First Attempt</a>
+  <div class="progress-split progress-split-secondary">
+    <section class="glass-card calendar-card">
+      <div class="card-header-row">
+        <h2>30-Day Activity</h2>
       </div>
+      <div id="activity-calendar" class="activity-calendar" aria-label="30-day practice activity"></div>
+    </section>
 
-      <div class="table-scroll-box">
-        <table id="progress-table" class="history-table hidden" aria-label="Complete history of pronunciation attempts">
-          <thead>
-            <tr>
-              <th scope="col">Date &amp; Time</th>
-              <th scope="col">Language</th>
-              <th scope="col">Target Phrase</th>
-              <th scope="col">Score</th>
-              <th scope="col">Verdict</th>
-            </tr>
-          </thead>
-          <tbody id="progress-tbody"></tbody>
-        </table>
+    <section class="glass-card daily-card">
+      <div class="card-header-row">
+        <h2>Daily Set</h2>
+      </div>
+      <div id="daily-status-card" class="daily-status-card">
+        <p class="muted-text">Loading daily set...</p>
       </div>
     </section>
   </div>
+
+  <section class="glass-card history-card">
+    <div class="card-header-row">
+      <h2>Recent Attempts</h2>
+      <button id="refresh-history" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+    </div>
+    <p id="progress-empty" class="empty-state hidden">No attempts recorded yet for this filter.</p>
+    <div class="table-scroll-box">
+      <table id="progress-table" class="history-table hidden">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Language</th>
+            <th>Mode</th>
+            <th>Phrase</th>
+            <th>Score</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="progress-tbody"></tbody>
+      </table>
+    </div>
+  </section>
 </div>
 {% endblock %}
 

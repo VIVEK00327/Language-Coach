@@ -35,6 +35,15 @@
       <button id="word-drawer-close" class="btn-icon drawer-close-btn" type="button" aria-label="Close word list">&times;</button>
     </div>
 
+    <div id="mode-switcher" class="mode-tabs" role="tablist" aria-label="Practice mode">
+      <button class="mode-tab active" data-mode="free" type="button" role="tab" aria-selected="true">Free</button>
+      <button class="mode-tab" data-mode="daily" type="button" role="tab" aria-selected="false">Daily</button>
+      <button class="mode-tab" data-mode="weak" type="button" role="tab" aria-selected="false">Weak</button>
+      <button class="mode-tab" data-mode="pairs" type="button" role="tab" aria-selected="false">Pairs</button>
+      <button class="mode-tab" data-mode="sentence" type="button" role="tab" aria-selected="false">Sentences</button>
+    </div>
+    <div id="mode-subpanel" class="mode-subpanel hidden"></div>
+
     <div class="level-tabs" role="tablist" aria-label="Difficulty levels">
       <button class="level-tab active" data-level="all" type="button" role="tab" aria-selected="true">All</button>
       <button class="level-tab" data-level="beginner" type="button" role="tab" aria-selected="false">Beg</button>
@@ -287,4 +296,5 @@
 <script src="/static/js/wav.js"></script>
 <script src="/static/js/waveform.js"></script>
 <script src="/static/js/practice.js"></script>
+<script src="/static/js/practice_modes.js"></script>
 {% endblock %}

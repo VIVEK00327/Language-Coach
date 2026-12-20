@@ -1,0 +1,29 @@
+{
+  "english": [
+    {"word_a": "ship", "word_b": "sip", "contrast": "/ʃ/ vs /s/", "reviewed": false},
+    {"word_a": "sheep", "word_b": "ship", "contrast": "/iː/ vs /ɪ/", "reviewed": false},
+    {"word_a": "pat", "word_b": "bat", "contrast": "/p/ vs /b/", "reviewed": false},
+    {"word_a": "tie", "word_b": "die", "contrast": "/t/ vs /d/", "reviewed": false},
+    {"word_a": "vine", "word_b": "wine", "contrast": "/v/ vs /w/", "reviewed": false},
+    {"word_a": "thin", "word_b": "tin", "contrast": "/θ/ vs /t/", "reviewed": false},
+    {"word_a": "bit", "word_b": "beat", "contrast": "/ɪ/ vs /iː/", "reviewed": false},
+    {"word_a": "cap", "word_b": "cab", "contrast": "/p/ vs /b/", "reviewed": false}
+  ],
+  "hindi": [
+    {"word_a": "कल", "word_b": "खल", "contrast": "/k/ vs /kʰ/", "reviewed": false},
+    {"word_a": "पल", "word_b": "फल", "contrast": "/p/ vs /pʰ/", "reviewed": false},
+    {"word_a": "बात", "word_b": "भात", "contrast": "/b/ vs /bʰ/", "reviewed": false},
+    {"word_a": "दिन", "word_b": "दीन", "contrast": "/i/ vs /iː/", "reviewed": false},
+    {"word_a": "सुना", "word_b": "सूना", "contrast": "/u/ vs /uː/", "reviewed": false}
+  ],
+  "french": [
+    {"word_a": "tu", "word_b": "tout", "contrast": "/y/ vs /u/", "reviewed": false},
+    {"word_a": "bon", "word_b": "banc", "contrast": "/ɔ̃/ vs /ɑ̃/", "reviewed": false},
+    {"word_a": "vin", "word_b": "vent", "contrast": "/ɛ̃/ vs /ɑ̃/", "reviewed": false},
+    {"word_a": "rue", "word_b": "roue", "contrast": "/y/ vs /u/", "reviewed": false}
+  ],
+  "sanskrit": [
+    {"word_a": "करः", "word_b": "खरः", "contrast": "/k/ vs /kʰ/ (TO VERIFY)", "reviewed": false},
+    {"word_a": "बलम्", "word_b": "फलम्", "contrast": "/b/ vs /pʰ/ (TO VERIFY)", "reviewed": false}
+  ]
+}

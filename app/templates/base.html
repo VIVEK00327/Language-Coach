@@ -52,6 +52,13 @@
       </div>
 
       <div class="nav-actions">
+        <div class="profile-picker" aria-label="Profile selector">
+          <select id="profile-select" class="nav-select nav-select-sm" aria-label="Active profile">
+            <option value="1">Guest</option>
+          </select>
+          <button id="new-profile-btn" class="btn-icon-sm" type="button" title="New profile" aria-label="Create new profile">+</button>
+        </div>
+
         {% block nav_extra %}{% endblock %}
 
         <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle light and dark theme (T)" title="Toggle theme (T)">
@@ -100,7 +107,22 @@
     </div>
   </footer>
 
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="glass-card modal-card">
+      <h3 id="profile-modal-title">New Profile</h3>
+      <form id="profile-form">
+        <input id="profile-name-input" type="text" maxlength="40" placeholder="Enter your name..." required autocomplete="off" />
+        <p id="profile-modal-error" class="form-error" role="alert"></p>
+        <div class="modal-actions">
+          <button id="profile-cancel-btn" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/static/js/theme.js"></script>
+  <script src="/static/js/profiles.js"></script>
   <script src="/static/js/background.js"></script>
   <script src="/static/js/reveal.js"></script>
   {% block scripts %}{% endblock %}

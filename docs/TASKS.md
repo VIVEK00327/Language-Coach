@@ -69,7 +69,7 @@ Sunday   R1 merges all, runs tests, updates MEMORY STATUS
 | R4-06 | Save every attempt in SQLite; basic history list | W3 | R4-04 | DONE (2026-11-27) |
 | R4-07 | Mobile-friendly layout; errors (mic blocked, empty recording); API tests | W4 | R4-05 | DONE (2026-11-27) |
 | R4-08 | Progress dashboard with canvas charts; modular client JS; 404 page; full design system port | W4 | R4-06 | DONE (2026-11-28) |
-| R4-09 | (Dec+) Practice activities, levels, daily set; optional login; polish | Dec-Feb | R4-08 | TODO |
+| R4-09 | (Dec+) Practice activities (daily set, weak-sound drill, minimal pairs, sentences), profiles & progress dashboard | Dec-Feb | R4-08 | DONE (2026-12-20) |
 | R4-10 | Cinematic liquid-glass redesign (aurora + voice-reactive canvas, hero wave orb, radial practice orb, count-up progress UI, legacy cleanup) | Dec | R4-08 | DONE (2026-12-04) |
 | R4-11 | Mic setup panel, 2-step calibration test, pre-send WAV playback, client VAD auto-stop (1.0s/1.6s, 300ms pre-roll), fast /api/transcribe preview, decisive chips & accent selector | Dec | R4-10 | DONE (2026-12-16) |
 | R4-13 | One-screen 100dvh Practice cockpit (3-col desktop, bottom sheet/bar mobile), fluid 1680px layout, type-scale tokens, Mic drawer, keyboard shortcuts | Dec | R4-11 | DONE (2026-12-19) |

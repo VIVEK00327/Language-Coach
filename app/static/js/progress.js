@@ -1,212 +1,227 @@
-// Progress dashboard page logic: count-up stats & animated canvas trend chart. OWNER: R4.
+/* Progress Dashboard (F8): stats, SVG trend chart, weak sounds, 30-day calendar, daily set, CSV export */
 (function () {
-  var totalEl = document.getElementById("stat-total");
-  var avgEl = document.getElementById("stat-average");
-  var topLangEl = document.getElementById("stat-top-lang");
-  var emptyEl = document.getElementById("progress-empty");
-  var tableEl = document.getElementById("progress-table");
-  var tbodyEl = document.getElementById("progress-tbody");
-  var refreshBtn = document.getElementById("refresh-history");
-  var chartCanvas = document.getElementById("score-chart");
-  var chartEmpty = document.getElementById("chart-empty");
+  const langFilter = document.getElementById("progress-lang-filter");
+  const daysFilter = document.getElementById("progress-days-filter");
+  const profileBadge = document.getElementById("progress-profile-name");
+  const exportBtn = document.getElementById("export-csv-btn");
+  const refreshBtn = document.getElementById("refresh-history");
 
-  if (!totalEl) return;
+  const statTotal = document.getElementById("stat-total");
+  const statAvg = document.getElementById("stat-average");
+  const statBest = document.getElementById("stat-best");
+  const statStreak = document.getElementById("stat-streak");
 
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var lastAttempts = [];
+  const chartSvg = document.getElementById("score-chart");
+  const chartEmpty = document.getElementById("chart-empty");
+  const chartTooltip = document.getElementById("chart-tooltip");
+  const chartSummary = document.getElementById("chart-summary");
 
-  function animateValue(el, target, suffix) {
+  const weakList = document.getElementById("weak-sounds-list");
+  const weakEmpty = document.getElementById("weak-empty");
+  const calendarEl = document.getElementById("activity-calendar");
+  const dailyCard = document.getElementById("daily-status-card");
+
+  const tbody = document.getElementById("progress-tbody");
+  const tableEl = document.getElementById("progress-table");
+  const emptyEl = document.getElementById("progress-empty");
+
+  function getPid() {
+    return window.LanguageCoachProfile ? window.LanguageCoachProfile.getId() : 1;
+  }
+
+  function animateNumber(el, target, suffix = "") {
     if (!el) return;
-    suffix = suffix || "";
-    if (reduced || target <= 0) {
-      el.textContent = target + suffix;
-      return;
-    }
-    var dur = 650;
-    var t0 = performance.now();
+    const end = Number(target) || 0;
+    const start = 0;
+    const t0 = performance.now();
     function step(now) {
-      var p = Math.min(1, (now - t0) / dur);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased) + suffix;
+      const p = Math.min(1, (now - t0) / 450);
+      const val = Math.round(start + (end - start) * p);
+      el.textContent = val + suffix;
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
 
-  async function load() {
-    try {
-      var res = await fetch("/api/progress");
-      if (!res.ok) return;
-      var attempts = await res.json();
-      lastAttempts = attempts || [];
-
-      animateValue(totalEl, lastAttempts.length, "");
-
-      if (!lastAttempts || lastAttempts.length === 0) {
-        avgEl.textContent = "0%";
-        topLangEl.textContent = "—";
-        if (emptyEl) emptyEl.classList.remove("hidden");
-        if (tableEl) tableEl.classList.add("hidden");
-        if (chartCanvas) chartCanvas.classList.add("hidden");
-        if (chartEmpty) chartEmpty.classList.remove("hidden");
-        return;
-      }
-
-      if (emptyEl) emptyEl.classList.add("hidden");
-      if (tableEl) tableEl.classList.remove("hidden");
-
-      var sum = 0, langC = {};
-      lastAttempts.forEach(function (a) {
-        sum += (a.overall_score || 0);
-        var l = a.language || "unknown";
-        langC[l] = (langC[l] || 0) + 1;
-      });
-      animateValue(avgEl, Math.round(sum / lastAttempts.length), "%");
-
-      var topL = "—", maxC = 0;
-      Object.keys(langC).forEach(function (lang) {
-        if (langC[lang] > maxC) { maxC = langC[lang]; topL = lang.charAt(0).toUpperCase() + lang.slice(1); }
-      });
-      topLangEl.textContent = topL;
-
-      tbodyEl.innerHTML = lastAttempts.map(function (r) {
-        var s = Math.round(r.overall_score || 0);
-        var bc = s >= 70 ? "badge-high" : (s >= 40 ? "badge-medium" : "badge-low");
-        var verdict = s >= 70 ? "Native match" : (s >= 40 ? "Near miss" : "Needs practice");
-        var d = r.created_at || "";
-        if (d.length > 16) d = d.replace("T", " ");
-        return '<tr><td><small class="muted-text">' + d + '</small></td><td><span class="lang-pill">' + r.language + '</span></td><td><strong>' + r.target_text + '</strong></td><td><span class="score-badge ' + bc + '">' + s + '%</span></td><td><small class="muted-text">' + verdict + "</small></td></tr>";
-      }).join("");
-
-      drawScoreChart(lastAttempts, !reduced);
-    } catch (err) {
-      console.warn("Failed to load progress dashboard:", err);
-    }
+  function buildQuery() {
+    const pid = getPid();
+    const lang = langFilter ? langFilter.value : "";
+    const days = daysFilter ? daysFilter.value : "";
+    const q = new URLSearchParams({ profile: String(pid) });
+    if (lang) q.set("language", lang);
+    if (days) q.set("days", days);
+    return q.toString();
   }
 
-  function drawScoreChart(attempts, animate) {
-    if (!chartCanvas) return;
-    if (attempts.length < 2) {
-      chartCanvas.classList.add("hidden");
+  function renderChart(attempts) {
+    if (!chartSvg) return;
+    chartSvg.innerHTML = "";
+    const pts = (attempts || []).slice().reverse().slice(-30);
+    if (pts.length < 2) {
       if (chartEmpty) chartEmpty.classList.remove("hidden");
+      if (chartSummary) chartSummary.textContent = "";
       return;
     }
-    chartCanvas.classList.remove("hidden");
     if (chartEmpty) chartEmpty.classList.add("hidden");
-
-    var ctx = chartCanvas.getContext("2d");
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var rect = chartCanvas.parentElement.getBoundingClientRect();
-    var w = Math.max(260, rect.width);
-    var h = 220;
-
-    chartCanvas.width = Math.floor(w * dpr);
-    chartCanvas.height = Math.floor(h * dpr);
-    chartCanvas.style.width = w + "px";
-    chartCanvas.style.height = h + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    var pad = { top: 20, right: 20, bottom: 32, left: 42 };
-    var plotW = w - pad.left - pad.right;
-    var plotH = h - pad.top - pad.bottom;
-
-    var pts = attempts.slice().reverse().map(function (a) { return Math.round(a.overall_score || 0); });
-    var coords = pts.map(function (v, i) {
-      return {
-        x: pad.left + (i / (pts.length - 1)) * plotW,
-        y: pad.top + plotH * (1 - v / 100)
-      };
+    const w = 600, h = 220, pad = 28;
+    const coords = pts.map((a, i) => {
+      const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((Math.max(0, Math.min(100, a.overall_score || 0))) / 100) * (h - pad * 2);
+      return { x, y, a };
     });
+    const d = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "url(#chartGrad)");
+    path.setAttribute("stroke-width", "3");
+    path.setAttribute("stroke-linecap", "round");
 
-    var cs = getComputedStyle(document.documentElement);
-    var violet = cs.getPropertyValue("--accent-violet").trim() || "#7c3aed";
-    var cyan = cs.getPropertyValue("--accent-cyan").trim() || "#06b6d4";
-    var muted = cs.getPropertyValue("--text-muted").trim() || "#999";
-    var border = cs.getPropertyValue("--surface-border").trim() || "#333";
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    defs.innerHTML = `<linearGradient id="chartGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>`;
+    chartSvg.appendChild(defs);
+    chartSvg.appendChild(path);
 
-    var t0 = performance.now();
-    var dur = 700;
-
-    function render(progress) {
-      ctx.clearRect(0, 0, w, h);
-
-      // Grid lines
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1;
-      for (var g = 0; g <= 100; g += 25) {
-        var gy = pad.top + plotH * (1 - g / 100);
-        ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + plotW, gy); ctx.stroke();
-        ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
-        ctx.fillText(g + "%", pad.left - 8, gy + 4);
-      }
-
-      var maxX = pad.left + plotW * progress;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(pad.left - 8, 0, (maxX - pad.left) + 16, h);
-      ctx.clip();
-
-      // Smooth curve line + soft gradient fill under curve
-      var lineGrad = ctx.createLinearGradient(pad.left, 0, pad.left + plotW, 0);
-      lineGrad.addColorStop(0, violet);
-      lineGrad.addColorStop(1, cyan);
-
-      ctx.beginPath();
-      coords.forEach(function (pt, idx) {
-        if (idx === 0) ctx.moveTo(pt.x, pt.y);
-        else {
-          var prev = coords[idx - 1];
-          var midX = (prev.x + pt.x) / 2;
-          ctx.bezierCurveTo(midX, prev.y, midX, pt.y, pt.x, pt.y);
-        }
+    coords.forEach((c) => {
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", c.x.toFixed(1));
+      circle.setAttribute("cy", c.y.toFixed(1));
+      circle.setAttribute("r", "4.5");
+      circle.setAttribute("fill", "#ec4899");
+      circle.addEventListener("mouseenter", () => {
+        if (!chartTooltip) return;
+        chartTooltip.textContent = `${c.a.target_text}: ${Math.round(c.a.overall_score)}%`;
+        chartTooltip.classList.remove("hidden");
       });
-      ctx.strokeStyle = lineGrad;
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-
-      // Area fill
-      ctx.lineTo(coords[coords.length - 1].x, pad.top + plotH);
-      ctx.lineTo(coords[0].x, pad.top + plotH);
-      ctx.closePath();
-      var areaGrad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-      areaGrad.addColorStop(0, "rgba(124, 58, 237, 0.22)");
-      areaGrad.addColorStop(1, "rgba(6, 182, 212, 0.0)");
-      ctx.fillStyle = areaGrad;
-      ctx.fill();
-
-      // Dots
-      coords.forEach(function (pt) {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = cyan;
-        ctx.fill();
+      circle.addEventListener("mouseleave", () => {
+        if (chartTooltip) chartTooltip.classList.add("hidden");
       });
-
-      ctx.restore();
-
-      ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("Practice Attempts (Oldest to Latest)", pad.left + plotW / 2, h - 6);
-    }
-
-    if (!animate) {
-      render(1);
-      return;
-    }
-
-    function animStep(now) {
-      var p = Math.min(1, (now - t0) / dur);
-      var eased = 1 - Math.pow(1 - p, 3);
-      render(eased);
-      if (p < 1 && !document.hidden) requestAnimationFrame(animStep);
-      else if (p >= 1) render(1);
-    }
-    requestAnimationFrame(animStep);
+      chartSvg.appendChild(circle);
+    });
+    if (chartSummary) chartSummary.textContent = `Last ${pts.length} attempts`;
   }
 
-  window.addEventListener("lc-theme-change", function () {
-    if (lastAttempts.length >= 2) drawScoreChart(lastAttempts, false);
-  });
+  function renderCalendar(dailyCounts) {
+    if (!calendarEl) return;
+    calendarEl.innerHTML = "";
+    const today = new Date();
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const iso = d.toISOString().slice(0, 10);
+      const cnt = (dailyCounts && dailyCounts[iso]) || 0;
+      const cell = document.createElement("div");
+      const level = cnt === 0 ? 0 : cnt < 3 ? 1 : cnt < 6 ? 2 : 3;
+      cell.className = `cal-cell cal-lvl-${level}`;
+      cell.title = `${iso}: ${cnt} attempt${cnt === 1 ? "" : "s"}`;
+      calendarEl.appendChild(cell);
+    }
+  }
 
-  document.addEventListener("DOMContentLoaded", load);
-  if (refreshBtn) refreshBtn.addEventListener("click", load);
+  function renderWeakSounds(weak) {
+    if (!weakList) return;
+    weakList.innerHTML = "";
+    if (!weak || !weak.length) {
+      if (weakEmpty) weakEmpty.classList.remove("hidden");
+      return;
+    }
+    if (weakEmpty) weakEmpty.classList.add("hidden");
+    const lang = (langFilter && langFilter.value) || "english";
+    weak.slice(0, 6).forEach((w) => {
+      const pct = Math.round((w.error_rate || 0) * 100);
+      const ex = (w.examples && w.examples[0]) || "";
+      const row = document.createElement("div");
+      row.className = "weak-row";
+      row.innerHTML = `
+        <div class="weak-meta">
+          <span class="weak-ipa">/${w.phoneme}/</span>
+          <span class="muted-text">${w.attempts} tries${ex ? " · e.g. " + ex : ""}</span>
+        </div>
+        <div class="weak-bar-track"><div class="weak-bar-fill" style="width:${pct}%"></div></div>
+        <a class="btn btn-ghost btn-sm" href="/practice?lang=${encodeURIComponent(lang)}&mode=weak&phoneme=${encodeURIComponent(w.phoneme)}">Practise this sound</a>
+      `;
+      weakList.appendChild(row);
+    });
+  }
+
+  function renderTable(attempts) {
+    if (!tbody || !tableEl) return;
+    tbody.innerHTML = "";
+    if (!attempts || !attempts.length) {
+      if (emptyEl) emptyEl.classList.remove("hidden");
+      tableEl.classList.add("hidden");
+      return;
+    }
+    if (emptyEl) emptyEl.classList.add("hidden");
+    tableEl.classList.remove("hidden");
+    attempts.forEach((r) => {
+      const s = Math.round(r.overall_score || 0);
+      const bc = s >= 70 ? "badge-high" : s >= 40 ? "badge-medium" : "badge-low";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${(r.created_at || "").slice(0, 16)}</td>
+        <td>${r.language || ""}</td>
+        <td><span class="mode-tag">${r.mode || "free"}</span></td>
+        <td>${r.target_text || ""}</td>
+        <td><span class="score-badge ${bc}">${s}%</span></td>
+        <td><button type="button" class="btn btn-ghost btn-sm expand-btn">Chips</button></td>
+      `;
+      const detailTr = document.createElement("tr");
+      detailTr.className = "detail-row hidden";
+      const chips = ((r.result && r.result.words) || []).flatMap((w) => w.phonemes || []).map((p) => {
+        const cls = p.status === "correct" ? "chip-correct" : "chip-wrong";
+        return `<span class="phone-chip ${cls}">/${p.expected}/</span>`;
+      }).join(" ");
+      detailTr.innerHTML = `<td colspan="6">${chips || '<span class="muted-text">No phoneme details</span>'}</td>`;
+      tr.querySelector(".expand-btn").addEventListener("click", () => detailTr.classList.toggle("hidden"));
+      tbody.appendChild(tr);
+      tbody.appendChild(detailTr);
+    });
+  }
+
+  async function loadAll() {
+    const qs = buildQuery();
+    if (profileBadge && window.LanguageCoachProfile) {
+      profileBadge.textContent = window.LanguageCoachProfile.getName();
+    }
+    if (exportBtn) exportBtn.href = `/api/attempts.csv?${qs}`;
+
+    const lang = (langFilter && langFilter.value) || "english";
+    const pid = getPid();
+
+    const [statsRes, weakRes, progRes, dailyRes] = await Promise.all([
+      fetch(`/api/stats?${qs}`),
+      fetch(`/api/weak-sounds?${qs}`),
+      fetch(`/api/progress?${qs}&include_result=1`),
+      fetch(`/api/daily-set?profile=${pid}&language=${encodeURIComponent(lang)}`),
+    ]);
+
+    const stats = await statsRes.json();
+    const weak = await weakRes.json();
+    const attempts = await progRes.json();
+    const daily = await dailyRes.json();
+
+    animateNumber(statTotal, stats.attempt_count || 0);
+    if (statAvg) statAvg.textContent = stats.attempt_count ? `${stats.average_score}%` : "—";
+    if (statBest) statBest.textContent = stats.attempt_count ? `${stats.best_score}%` : "—";
+    animateNumber(statStreak, stats.streak_days || 0, "d");
+
+    renderChart(attempts);
+    renderWeakSounds(weak);
+    renderCalendar(stats.daily_counts || {});
+    renderTable(attempts);
+
+    if (dailyCard) {
+      dailyCard.innerHTML = `
+        <p><strong>${daily.completed || 0} / ${daily.total || 0}</strong> completed today (${lang})</p>
+        <a class="btn btn-primary btn-sm" href="/practice?lang=${encodeURIComponent(lang)}&mode=daily">Open Daily Set</a>
+      `;
+    }
+  }
+
+  if (langFilter) langFilter.addEventListener("change", loadAll);
+  if (daysFilter) daysFilter.addEventListener("change", loadAll);
+  if (refreshBtn) refreshBtn.addEventListener("click", loadAll);
+  window.addEventListener("lc:profile-changed", loadAll);
+  loadAll();
 })();

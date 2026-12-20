@@ -3,6 +3,8 @@ Provides Home (/), Practice (/practice), and Progress (/progress) pages,
 plus /api/transcribe (fast Whisper preview), /api/assess, /api/languages, /api/content, /api/progress.
 """
 from datetime import datetime
+import csv
+import io
 import json
 import logging
 import os
@@ -10,8 +12,9 @@ import re
 import tempfile
 import time
 from pathlib import Path
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, Response, jsonify, render_template, request
 from app import db
+from app.services import activities
 from ml.pipeline import assess
 from ml.languages import SUPPORTED_LANGUAGES, get_language_spec, list_languages_metadata
 from ml.speech.audio_utils import load_audio, check_audio_quality
@@ -194,7 +197,10 @@ def assess_route():
             log.exception("Assessment failed on '%s' (%s): %s", text, language, pipeline_err)
             return jsonify({"error": f"Assessment service error: {pipeline_err}"}), 500
 
-        db.save_attempt(result)
+        profile_id_raw = request.form.get("profile_id")
+        profile_id = int(profile_id_raw) if (profile_id_raw and profile_id_raw.isdigit()) else None
+        mode = (request.form.get("mode") or "free").strip().lower()
+        db.save_attempt(result, profile_id=profile_id, mode=mode)
         return jsonify(result), 200
     finally:
         if tmp_path and os.path.exists(tmp_path):
@@ -204,6 +210,101 @@ def assess_route():
                 log.warning("Failed to remove temp file '%s': %s", tmp_path, cleanup_err)
 
 
+def _parse_int_arg(name: str, default=None):
+    val = request.args.get(name, "").strip()
+    if not val:
+        return default
+    try:
+        return int(val)
+    except ValueError:
+        return default
+
+
 @bp.get("/api/progress")
 def progress():
-    return jsonify(db.list_attempts())
+    profile_id = _parse_int_arg("profile")
+    language = request.args.get("language", "").strip().lower() or None
+    days = _parse_int_arg("days")
+    limit = _parse_int_arg("limit", 50)
+    include_result = request.args.get("include_result", "0") in ("1", "true", "True")
+    return jsonify(db.list_attempts(limit=limit, profile_id=profile_id, language=language, days=days, include_result=include_result))
+
+
+@bp.get("/api/profiles")
+def get_profiles():
+    return jsonify(db.list_profiles())
+
+
+@bp.post("/api/profiles")
+def create_profile_route():
+    body = request.get_json(silent=True) or {}
+    name = body.get("name", "")
+    try:
+        profile = db.create_profile(name)
+        return jsonify(profile), 201
+    except ValueError as err:
+        return jsonify({"error": str(err)}), 400
+
+
+@bp.get("/api/stats")
+def get_stats_route():
+    profile_id = _parse_int_arg("profile")
+    language = request.args.get("language", "").strip().lower() or None
+    days = _parse_int_arg("days")
+    return jsonify(db.get_stats(profile_id=profile_id, language=language, days=days))
+
+
+@bp.get("/api/weak-sounds")
+def get_weak_sounds_route():
+    profile_id = _parse_int_arg("profile")
+    language = request.args.get("language", "").strip().lower() or None
+    min_att = _parse_int_arg("min_attempts", 5)
+    return jsonify(db.get_weak_sounds(profile_id=profile_id, language=language, min_attempts=min_att))
+
+
+@bp.get("/api/daily-set")
+def get_daily_set_route():
+    profile_id = db.get_or_default_profile_id(_parse_int_arg("profile"))
+    language = (request.args.get("language") or "english").strip().lower()
+    if language not in SUPPORTED:
+        return jsonify({"error": "Unsupported language"}), 404
+    return jsonify(activities.get_daily_set(profile_id=profile_id, language=language))
+
+
+@bp.get("/api/weak-drill")
+def get_weak_drill_route():
+    language = (request.args.get("language") or "english").strip().lower()
+    phoneme = request.args.get("phoneme", "").strip()
+    if language not in SUPPORTED:
+        return jsonify({"error": "Unsupported language"}), 404
+    return jsonify({"language": language, "phoneme": phoneme, "items": activities.get_words_for_phoneme(language, phoneme)})
+
+
+@bp.get("/api/minimal-pairs/<language>")
+def get_minimal_pairs_route(language: str):
+    lang = language.lower().strip()
+    if lang not in SUPPORTED:
+        return jsonify({"error": "Unsupported language"}), 404
+    mp_path = CONTENT_DIR / "minimal_pairs.json"
+    if not mp_path.exists():
+        return jsonify({"language": lang, "pairs": []})
+    data = json.loads(mp_path.read_text(encoding="utf-8"))
+    return jsonify({"language": lang, "pairs": data.get(lang, [])})
+
+
+@bp.get("/api/attempts.csv")
+def export_attempts_csv():
+    profile_id = _parse_int_arg("profile")
+    language = request.args.get("language", "").strip().lower() or None
+    days = _parse_int_arg("days")
+    rows = db.list_attempts(limit=500, profile_id=profile_id, language=language, days=days)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["date", "language", "text", "score", "mode"])
+    for r in rows:
+        writer.writerow([r["created_at"], r["language"], r["target_text"], r["overall_score"], r["mode"]])
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=attempts.csv"},
+    )

@@ -792,6 +792,10 @@
       fdFull.append("language", DOM.langSel.value);
       fdFull.append("text", DOM.wordSel.value);
       fdFull.append("accent", DOM.accentSel ? DOM.accentSel.value : "standard");
+      fdFull.append("mode", window.LanguageCoachMode || "free");
+      if (window.LanguageCoachProfile) {
+        fdFull.append("profile_id", String(window.LanguageCoachProfile.getId()));
+      }
 
       var fastPromise = fetch("/api/transcribe", { method: "POST", body: fdFast })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -945,7 +949,8 @@
   async function loadHistory() {
     if (!DOM.historyTable || !DOM.historyTbody) return;
     try {
-      var res = await fetch("/api/progress");
+      var pid = window.LanguageCoachProfile ? window.LanguageCoachProfile.getId() : 1;
+      var res = await fetch("/api/progress?profile=" + encodeURIComponent(pid) + "&limit=5");
       if (!res.ok) return;
       var attempts = await res.json();
       if (!attempts || attempts.length === 0) {
