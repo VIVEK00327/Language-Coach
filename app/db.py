@@ -9,7 +9,7 @@ from app.config import Config
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / Config.DATABASE_PATH
-VALID_MODES = ("free", "daily", "weak", "pairs", "sentence")
+VALID_MODES = ("free", "daily", "weak", "pairs", "sentence", "pre", "post")
 
 
 def _migrate(conn: sqlite3.Connection) -> None:

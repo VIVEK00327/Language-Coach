@@ -72,3 +72,10 @@ mkdir -p data/raw
   1. Record clips directly using `python scripts/record_clip.py 4 sanskrit_shanti.wav`.
   2. Verify correct phonetic articulation with a qualified Sanskrit instructor.
   3. Save labelled clips in `data/raw/` for local evaluation.
+
+## speechocean762 (English Human-Scored Evaluation)
+1. Download `speechocean762` manually from its official repository (do not commit audio or dataset files).
+2. Extract to a local folder outside Git (e.g. `D:\Datasets\speechocean762`).
+3. Set `EVAL_SPEECHOCEAN_DIR=D:\Datasets\speechocean762` in `.env`.
+4. Run `python evaluation/datasets/speechocean762.py`.
+5. **TO VERIFY:** Check the `README` inside the downloaded folder for exact licence and citation terms before including in the report.

@@ -292,6 +292,15 @@ def get_minimal_pairs_route(language: str):
     return jsonify({"language": lang, "pairs": data.get(lang, [])})
 
 
+@bp.get("/api/study/config")
+def study_config():
+    enabled = os.getenv("STUDY_MODE", "0") in ("1", "true", "True")
+    return jsonify({
+        "enabled": enabled,
+        "pre_post_words": ["ship", "sheep", "thin", "this", "thirty", "water", "vine", "wine"],
+    })
+
+
 @bp.get("/api/attempts.csv")
 def export_attempts_csv():
     profile_id = _parse_int_arg("profile")
