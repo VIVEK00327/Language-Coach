@@ -14,12 +14,21 @@ CONTENT_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "content"
 
 
 def load_language_items(language: str) -> List[dict]:
-    """Load flattened content items for *language* with their level."""
+    """Load flattened content items for *language* (supports v2 items and legacy levels)."""
     spec = get_language_spec(language)
     path = CONTENT_DIR / f"{spec.key}.json"
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
+    if "items" in data:
+        out = []
+        for it in data["items"]:
+            entry = dict(it)
+            lvl_num = int(entry.get("level", 2))
+            entry["tier"] = "beginner" if lvl_num <= 2 else ("intermediate" if lvl_num == 3 else "advanced")
+            entry["transliteration"] = entry.get("translit", "")
+            out.append(entry)
+        return out
     items: List[dict] = []
     levels = data.get("levels") or {}
     for lvl in ("beginner", "intermediate", "advanced"):

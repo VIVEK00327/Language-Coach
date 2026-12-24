@@ -1,5 +1,5 @@
 """SQLite helper with safe migrations, profiles, and analytics. OWNER: Role 4."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 import sqlite3
 from pathlib import Path
@@ -101,7 +101,7 @@ def _build_where(
         clauses.append("language = ?")
         params.append(language.lower().strip())
     if days is not None and int(days) > 0:
-        cutoff = (datetime.utcnow() - timedelta(days=int(days))).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(days))).strftime("%Y-%m-%d %H:%M:%S")
         clauses.append("created_at >= ?")
         params.append(cutoff)
     where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""

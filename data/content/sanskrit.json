@@ -1,54 +1,690 @@
 {
+  "schema_version": 2,
   "language": "sanskrit",
   "note": "Sanskrit Devanagari pronunciation practice items with IAST transliteration (not yet checked by a native speaker or teacher; all items have reviewed: false).",
-  "levels": {
-  "beginner": [
-    {"text": "नमः", "transliteration": "namaḥ", "level": "beginner", "reviewed": false},
-    {"text": "नमस्ते", "transliteration": "namaste", "level": "beginner", "reviewed": false},
-    {"text": "सुप्रभातम्", "transliteration": "suprabhātam", "level": "beginner", "reviewed": false},
-    {"text": "शुभरात्रिः", "transliteration": "śubharātriḥ", "level": "beginner", "reviewed": false},
-    {"text": "धन्यवादः", "transliteration": "dhanyavādaḥ", "level": "beginner", "reviewed": false},
-    {"text": "स्वागतम्", "transliteration": "svāgatam", "level": "beginner", "reviewed": false},
-    {"text": "रामः", "transliteration": "rāmaḥ", "level": "beginner", "reviewed": false},
-    {"text": "सीता", "transliteration": "sītā", "level": "beginner", "reviewed": false},
-    {"text": "गुरुः", "transliteration": "guruḥ", "level": "beginner", "reviewed": false},
-    {"text": "जलम्", "transliteration": "jalam", "level": "beginner", "reviewed": false},
-    {"text": "फलम्", "transliteration": "phalam", "level": "beginner", "reviewed": false},
-    {"text": "वनम्", "transliteration": "vanam", "level": "beginner", "reviewed": false},
-    {"text": "अहम्", "transliteration": "aham", "level": "beginner", "reviewed": false},
-    {"text": "त्वम्", "transliteration": "tvam", "level": "beginner", "reviewed": false}
-  ],
-  "intermediate": [
-    {"text": "सत्यम्", "transliteration": "satyam", "level": "intermediate", "reviewed": false},
-    {"text": "धर्मः", "transliteration": "dharmaḥ", "level": "intermediate", "reviewed": false},
-    {"text": "कर्म", "transliteration": "karma", "level": "intermediate", "reviewed": false},
-    {"text": "योगः", "transliteration": "yogaḥ", "level": "intermediate", "reviewed": false},
-    {"text": "शान्तिः", "transliteration": "śāntiḥ", "level": "intermediate", "reviewed": false},
-    {"text": "भक्तिः", "transliteration": "bhaktiḥ", "level": "intermediate", "reviewed": false},
-    {"text": "मुक्तिः", "transliteration": "muktiḥ", "level": "intermediate", "reviewed": false},
-    {"text": "वेदः", "transliteration": "vedaḥ", "level": "intermediate", "reviewed": false},
-    {"text": "गीता", "transliteration": "gītā", "level": "intermediate", "reviewed": false},
-    {"text": "गौरी", "transliteration": "gaurī", "level": "intermediate", "reviewed": false},
-    {"text": "कैलासः", "transliteration": "kailāsaḥ", "level": "intermediate", "reviewed": false},
-    {"text": "आनन्दः", "transliteration": "ānandaḥ", "level": "intermediate", "reviewed": false},
-    {"text": "संस्कृतम्", "transliteration": "saṃskṛtam", "level": "intermediate", "reviewed": false},
-    {"text": "अहिंसा", "transliteration": "ahiṃsā", "level": "intermediate", "reviewed": false}
-  ],
-  "advanced": [
-    {"text": "कृष्णः", "transliteration": "kṛṣṇaḥ", "level": "advanced", "reviewed": false},
-    {"text": "ऋषिः", "transliteration": "ṛṣiḥ", "level": "advanced", "reviewed": false},
-    {"text": "ज्ञानम्", "transliteration": "jñānam", "level": "advanced", "reviewed": false},
-    {"text": "प्रज्ञा", "transliteration": "prajñā", "level": "advanced", "reviewed": false},
-    {"text": "श्रद्धा", "transliteration": "śraddhā", "level": "advanced", "reviewed": false},
-    {"text": "ब्राह्मणः", "transliteration": "brāhmaṇaḥ", "level": "advanced", "reviewed": false},
-    {"text": "क्षमा", "transliteration": "kṣamā", "level": "advanced", "reviewed": false},
-    {"text": "तपस्या", "transliteration": "tapasyā", "level": "advanced", "reviewed": false},
-    {"text": "उत्सवः", "transliteration": "utsavaḥ", "level": "advanced", "reviewed": false},
-    {"text": "पृथिवी", "transliteration": "pṛthivī", "level": "advanced", "reviewed": false},
-    {"text": "सत्यमेव जयते", "transliteration": "satyameva jayate", "level": "advanced", "reviewed": false},
-    {"text": "असतो मा सद्गमय", "transliteration": "asato mā sadgamaya", "level": "advanced", "reviewed": false},
-    {"text": "वसुधैव कुटुम्बकम्", "transliteration": "vasudhaiva kuṭumbakam", "level": "advanced", "reviewed": false},
-    {"text": "योगः कर्मसु कौशलम्", "transliteration": "yogaḥ karmasu kauśalam", "level": "advanced", "reviewed": false}
+  "items": [
+    {
+      "id": "sa-w-0001",
+      "type": "word",
+      "level": 1,
+      "text": "नमः",
+      "translit": "namaḥ",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0002",
+      "type": "word",
+      "level": 1,
+      "text": "नमस्ते",
+      "translit": "namaste",
+      "tags": [],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0003",
+      "type": "word",
+      "level": 1,
+      "text": "सुप्रभातम्",
+      "translit": "suprabhātam",
+      "tags": [
+        "aː",
+        "bʰ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0004",
+      "type": "word",
+      "level": 1,
+      "text": "शुभरात्रिः",
+      "translit": "śubharātriḥ",
+      "tags": [
+        "aː",
+        "bʰ",
+        "h",
+        "ʃ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0005",
+      "type": "word",
+      "level": 1,
+      "text": "धन्यवादः",
+      "translit": "dhanyavādaḥ",
+      "tags": [
+        "aː",
+        "dʰ",
+        "h"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0006",
+      "type": "word",
+      "level": 1,
+      "text": "स्वागतम्",
+      "translit": "svāgatam",
+      "tags": [
+        "aː"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0007",
+      "type": "word",
+      "level": 1,
+      "text": "रामः",
+      "translit": "rāmaḥ",
+      "tags": [
+        "aː",
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0008",
+      "type": "word",
+      "level": 1,
+      "text": "सीता",
+      "translit": "sītā",
+      "tags": [
+        "aː",
+        "iː"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0009",
+      "type": "word",
+      "level": 1,
+      "text": "गुरुः",
+      "translit": "guruḥ",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0010",
+      "type": "word",
+      "level": 1,
+      "text": "जलम्",
+      "translit": "jalam",
+      "tags": [],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0011",
+      "type": "word",
+      "level": 1,
+      "text": "फलम्",
+      "translit": "phalam",
+      "tags": [
+        "pʰ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0012",
+      "type": "word",
+      "level": 1,
+      "text": "वनम्",
+      "translit": "vanam",
+      "tags": [],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0013",
+      "type": "word",
+      "level": 1,
+      "text": "अहम्",
+      "translit": "aham",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0014",
+      "type": "word",
+      "level": 1,
+      "text": "त्वम्",
+      "translit": "tvam",
+      "tags": [],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0015",
+      "type": "word",
+      "level": 2,
+      "text": "सत्यम्",
+      "translit": "satyam",
+      "tags": [],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0016",
+      "type": "word",
+      "level": 2,
+      "text": "धर्मः",
+      "translit": "dharmaḥ",
+      "tags": [
+        "dʰ",
+        "h"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0017",
+      "type": "word",
+      "level": 2,
+      "text": "कर्म",
+      "translit": "karma",
+      "tags": [],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0018",
+      "type": "word",
+      "level": 2,
+      "text": "योगः",
+      "translit": "yogaḥ",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0019",
+      "type": "word",
+      "level": 2,
+      "text": "शान्तिः",
+      "translit": "śāntiḥ",
+      "tags": [
+        "aː",
+        "h",
+        "ʃ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0020",
+      "type": "word",
+      "level": 2,
+      "text": "भक्तिः",
+      "translit": "bhaktiḥ",
+      "tags": [
+        "bʰ",
+        "h"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0021",
+      "type": "word",
+      "level": 2,
+      "text": "मुक्तिः",
+      "translit": "muktiḥ",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0022",
+      "type": "word",
+      "level": 2,
+      "text": "वेदः",
+      "translit": "vedaḥ",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0023",
+      "type": "word",
+      "level": 2,
+      "text": "गीता",
+      "translit": "gītā",
+      "tags": [
+        "aː",
+        "iː"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0024",
+      "type": "word",
+      "level": 2,
+      "text": "गौरी",
+      "translit": "gaurī",
+      "tags": [
+        "iː"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0025",
+      "type": "word",
+      "level": 2,
+      "text": "कैलासः",
+      "translit": "kailāsaḥ",
+      "tags": [
+        "aː",
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0026",
+      "type": "word",
+      "level": 2,
+      "text": "आनन्दः",
+      "translit": "ānandaḥ",
+      "tags": [
+        "aː",
+        "h"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0027",
+      "type": "word",
+      "level": 2,
+      "text": "संस्कृतम्",
+      "translit": "saṃskṛtam",
+      "tags": [],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0028",
+      "type": "word",
+      "level": 2,
+      "text": "अहिंसा",
+      "translit": "ahiṃsā",
+      "tags": [
+        "aː",
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0029",
+      "type": "word",
+      "level": 4,
+      "text": "कृष्णः",
+      "translit": "kṛṣṇaḥ",
+      "tags": [
+        "h",
+        "ɳ",
+        "ʂ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0030",
+      "type": "word",
+      "level": 4,
+      "text": "ऋषिः",
+      "translit": "ṛṣiḥ",
+      "tags": [
+        "h",
+        "ʂ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0031",
+      "type": "word",
+      "level": 4,
+      "text": "ज्ञानम्",
+      "translit": "jñānam",
+      "tags": [
+        "aː"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0032",
+      "type": "word",
+      "level": 4,
+      "text": "प्रज्ञा",
+      "translit": "prajñā",
+      "tags": [
+        "aː"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0033",
+      "type": "word",
+      "level": 4,
+      "text": "श्रद्धा",
+      "translit": "śraddhā",
+      "tags": [
+        "aː",
+        "dʰ",
+        "ʃ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0034",
+      "type": "word",
+      "level": 4,
+      "text": "ब्राह्मणः",
+      "translit": "brāhmaṇaḥ",
+      "tags": [
+        "aː",
+        "h",
+        "ɳ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0035",
+      "type": "word",
+      "level": 4,
+      "text": "क्षमा",
+      "translit": "kṣamā",
+      "tags": [
+        "aː",
+        "ʂ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0036",
+      "type": "word",
+      "level": 4,
+      "text": "तपस्या",
+      "translit": "tapasyā",
+      "tags": [
+        "aː"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0037",
+      "type": "word",
+      "level": 4,
+      "text": "उत्सवः",
+      "translit": "utsavaḥ",
+      "tags": [
+        "h"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-w-0038",
+      "type": "word",
+      "level": 4,
+      "text": "पृथिवी",
+      "translit": "pṛthivī",
+      "tags": [
+        "iː",
+        "tʰ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-ph-0039",
+      "type": "phrase",
+      "level": 4,
+      "text": "सत्यमेव जयते",
+      "translit": "satyameva jayate",
+      "tags": [],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-ph-0040",
+      "type": "phrase",
+      "level": 4,
+      "text": "असतो मा सद्गमय",
+      "translit": "asato mā sadgamaya",
+      "tags": [
+        "aː"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-ph-0041",
+      "type": "phrase",
+      "level": 4,
+      "text": "वसुधैव कुटुम्बकम्",
+      "translit": "vasudhaiva kuṭumbakam",
+      "tags": [
+        "dʰ",
+        "ʈ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    },
+    {
+      "id": "sa-ph-0042",
+      "type": "phrase",
+      "level": 4,
+      "text": "योगः कर्मसु कौशलम्",
+      "translit": "yogaḥ karmasu kauśalam",
+      "tags": [
+        "h",
+        "ʃ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": ""
+    }
   ]
-  }
 }

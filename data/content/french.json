@@ -1,42 +1,511 @@
 {
+  "schema_version": 2,
   "language": "french",
   "note": "French list must be checked by a native speaker or teacher. Targets nasal vowels (an/en, in/ain, on, un), uvular /ʁ/, /y/ vs /u/, silent endings, and liaisons.",
-  "levels": {
-    "beginner": [
-      {"text": "bonjour", "level": "beginner", "ipa": "/bɔ̃ʒuʁ/", "reviewed": false},
-      {"text": "merci", "level": "beginner", "ipa": "/mɛʁsi/", "reviewed": false},
-      {"text": "eau", "level": "beginner", "ipa": "/o/", "reviewed": false},
-      {"text": "vin", "level": "beginner", "ipa": "/vɛ̃/", "reviewed": false},
-      {"text": "pain", "level": "beginner", "ipa": "/pɛ̃/", "reviewed": false},
-      {"text": "rouge", "level": "beginner", "ipa": "/ʁuʒ/", "reviewed": false},
-      {"text": "tu", "level": "beginner", "ipa": "/ty/", "reviewed": false},
-      {"text": "tout", "level": "beginner", "ipa": "/tu/", "reviewed": false},
-      {"text": "deux", "level": "beginner", "ipa": "/dø/", "reviewed": false},
-      {"text": "soleil", "level": "beginner", "ipa": "/sɔlɛj/", "reviewed": false},
-      {"text": "grenouille", "level": "beginner", "ipa": "/ɡʁənuj/", "reviewed": false},
-      {"text": "fenêtre", "level": "beginner", "ipa": "/fənɛtʁ/", "reviewed": false}
-    ],
-    "intermediate": [
-      {"text": "un bon vin blanc", "level": "intermediate", "ipa": "/œ̃ bɔ̃ vɛ̃ blɑ̃/", "reviewed": false},
-      {"text": "les poissons rouges nagent vite", "level": "intermediate", "ipa": "/le pwasɔ̃ ʁuʒ naʒ vit/", "reviewed": false},
-      {"text": "je voudrais un croissant s'il vous plaît", "level": "intermediate", "ipa": "/ʒə vudʁɛ œ̃ kʁwasɑ̃ sil vu plɛ/", "reviewed": false},
-      {"text": "le vent d'hiver souffle très fort", "level": "intermediate", "ipa": "/lə vɑ̃ divɛʁ sufl tʁɛ fɔʁ/", "reviewed": false},
-      {"text": "nous allons à la gare centrale", "level": "intermediate", "ipa": "/nuz alɔ̃ a la ɡaʁ sɑ̃tʁal/", "reviewed": false},
-      {"text": "il fait un temps magnifique aujourd'hui", "level": "intermediate", "ipa": "/il fɛ œ̃ tɑ̃ maɲifik oʒuʁdɥi/", "reviewed": false},
-      {"text": "elle parle le français couramment", "level": "intermediate", "ipa": "/ɛl paʁl lə fʁɑ̃sɛ kuʁamɑ̃/", "reviewed": false},
-      {"text": "les amis arrivent à huit heures", "level": "intermediate", "ipa": "/lez ami aʁiv a ɥit œʁ/", "reviewed": false},
-      {"text": "beaucoup de gens prennent le train", "level": "intermediate", "ipa": "/boku də ʒɑ̃ pʁɛn lə tʁɛ̃/", "reviewed": false},
-      {"text": "ils parlent doucement dans le salon", "level": "intermediate", "ipa": "/il paʁl dusmɑ̃ dɑ̃ lə salɔ̃/", "reviewed": false}
-    ],
-    "advanced": [
-      {"text": "un chasseur sachant chasser sait chasser sans son chien", "level": "advanced", "ipa": "/œ̃ ʃasœʁ saʃɑ̃ ʃase sɛ ʃase sɑ̃ sɔ̃ ʃjɛ̃/", "reviewed": false},
-      {"text": "les chaussettes de l'archiduchesse sont-elles sèches archisèches", "level": "advanced", "ipa": "/le ʃosɛt də laʁʃidyʃɛs sɔ̃t ɛl sɛʃ aʁʃisɛʃ/", "reviewed": false},
-      {"text": "si six scies scient six cyprès six cents scies scient six cents cyprès", "level": "advanced", "ipa": "/si si si si si sipʁɛ si sɑ̃ si si si sɑ̃ sipʁɛ/", "reviewed": false},
-      {"text": "panier piano piano panier", "level": "advanced", "ipa": "/panje pjano pjano panje/", "reviewed": false},
-      {"text": "ces six saucissons-secs-ci sont si secs qu'on ne sait si c'en sont", "level": "advanced", "ipa": "/se si sosisɔ̃ sɛk si sɔ̃ si sɛk kɔ̃ nə sɛ si sɑ̃ sɔ̃/", "reviewed": false},
-      {"text": "trois tortues trottaient sur trois toits très étroits", "level": "advanced", "ipa": "/tʁwa tɔʁty tʁɔtɛ syʁ tʁwa twa tʁɛz etʁwa/", "reviewed": false},
-      {"text": "la roue sur la rue roule régulièrement", "level": "advanced", "ipa": "/la ʁu syʁ la ʁy ʁul ʁeɡyljɛʁmɑ̃/", "reviewed": false},
-      {"text": "cinq chiens chassent six chats sauvages", "level": "advanced", "ipa": "/sɛ̃k ʃjɛ̃ ʃas si ʃa sovaʒ/", "reviewed": false}
-    ]
-  }
+  "items": [
+    {
+      "id": "fr-w-0001",
+      "type": "word",
+      "level": 1,
+      "text": "bonjour",
+      "translit": "",
+      "tags": [
+        "ɔ̃",
+        "ʁ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/bɔ̃ʒuʁ/"
+    },
+    {
+      "id": "fr-w-0002",
+      "type": "word",
+      "level": 1,
+      "text": "merci",
+      "translit": "",
+      "tags": [
+        "ʁ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/mɛʁsi/"
+    },
+    {
+      "id": "fr-w-0003",
+      "type": "word",
+      "level": 1,
+      "text": "eau",
+      "translit": "",
+      "tags": [],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/o/"
+    },
+    {
+      "id": "fr-w-0004",
+      "type": "word",
+      "level": 1,
+      "text": "vin",
+      "translit": "",
+      "tags": [
+        "ɛ̃"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/vɛ̃/"
+    },
+    {
+      "id": "fr-w-0005",
+      "type": "word",
+      "level": 1,
+      "text": "pain",
+      "translit": "",
+      "tags": [
+        "ɛ̃"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/pɛ̃/"
+    },
+    {
+      "id": "fr-w-0006",
+      "type": "word",
+      "level": 1,
+      "text": "rouge",
+      "translit": "",
+      "tags": [
+        "ʁ"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ʁuʒ/"
+    },
+    {
+      "id": "fr-w-0007",
+      "type": "word",
+      "level": 1,
+      "text": "tu",
+      "translit": "",
+      "tags": [
+        "y"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ty/"
+    },
+    {
+      "id": "fr-w-0008",
+      "type": "word",
+      "level": 1,
+      "text": "tout",
+      "translit": "",
+      "tags": [],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/tu/"
+    },
+    {
+      "id": "fr-w-0009",
+      "type": "word",
+      "level": 1,
+      "text": "deux",
+      "translit": "",
+      "tags": [
+        "ø"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/dø/"
+    },
+    {
+      "id": "fr-w-0010",
+      "type": "word",
+      "level": 1,
+      "text": "soleil",
+      "translit": "",
+      "tags": [],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/sɔlɛj/"
+    },
+    {
+      "id": "fr-w-0011",
+      "type": "word",
+      "level": 1,
+      "text": "grenouille",
+      "translit": "",
+      "tags": [
+        "ʁ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ɡʁənuj/"
+    },
+    {
+      "id": "fr-w-0012",
+      "type": "word",
+      "level": 1,
+      "text": "fenêtre",
+      "translit": "",
+      "tags": [
+        "ʁ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/fənɛtʁ/"
+    },
+    {
+      "id": "fr-ph-0013",
+      "type": "phrase",
+      "level": 3,
+      "text": "un bon vin blanc",
+      "translit": "",
+      "tags": [
+        "œ̃",
+        "ɑ̃",
+        "ɔ̃",
+        "ɛ̃"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/œ̃ bɔ̃ vɛ̃ blɑ̃/"
+    },
+    {
+      "id": "fr-se-0014",
+      "type": "sentence",
+      "level": 5,
+      "text": "les poissons rouges nagent vite",
+      "translit": "",
+      "tags": [
+        "ɔ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/le pwasɔ̃ ʁuʒ naʒ vit/"
+    },
+    {
+      "id": "fr-se-0015",
+      "type": "sentence",
+      "level": 5,
+      "text": "je voudrais un croissant s'il vous plaît",
+      "translit": "",
+      "tags": [
+        "œ̃",
+        "ɑ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ʒə vudʁɛ œ̃ kʁwasɑ̃ sil vu plɛ/"
+    },
+    {
+      "id": "fr-se-0016",
+      "type": "sentence",
+      "level": 5,
+      "text": "le vent d'hiver souffle très fort",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/lə vɑ̃ divɛʁ sufl tʁɛ fɔʁ/"
+    },
+    {
+      "id": "fr-se-0017",
+      "type": "sentence",
+      "level": 5,
+      "text": "nous allons à la gare centrale",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ɔ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/nuz alɔ̃ a la ɡaʁ sɑ̃tʁal/"
+    },
+    {
+      "id": "fr-se-0018",
+      "type": "sentence",
+      "level": 5,
+      "text": "il fait un temps magnifique aujourd'hui",
+      "translit": "",
+      "tags": [
+        "y",
+        "œ̃",
+        "ɑ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/il fɛ œ̃ tɑ̃ maɲifik oʒuʁdɥi/"
+    },
+    {
+      "id": "fr-se-0019",
+      "type": "sentence",
+      "level": 5,
+      "text": "elle parle le français couramment",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ɛl paʁl lə fʁɑ̃sɛ kuʁamɑ̃/"
+    },
+    {
+      "id": "fr-se-0020",
+      "type": "sentence",
+      "level": 5,
+      "text": "les amis arrivent à huit heures",
+      "translit": "",
+      "tags": [
+        "y",
+        "œ",
+        "ʁ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/lez ami aʁiv a ɥit œʁ/"
+    },
+    {
+      "id": "fr-se-0021",
+      "type": "sentence",
+      "level": 5,
+      "text": "beaucoup de gens prennent le train",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ɛ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/boku də ʒɑ̃ pʁɛn lə tʁɛ̃/"
+    },
+    {
+      "id": "fr-se-0022",
+      "type": "sentence",
+      "level": 5,
+      "text": "ils parlent doucement dans le salon",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ɔ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/il paʁl dusmɑ̃ dɑ̃ lə salɔ̃/"
+    },
+    {
+      "id": "fr-se-0023",
+      "type": "sentence",
+      "level": 5,
+      "text": "un chasseur sachant chasser sait chasser sans son chien",
+      "translit": "",
+      "tags": [
+        "œ",
+        "œ̃",
+        "ɑ̃",
+        "ɔ̃",
+        "ɛ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/œ̃ ʃasœʁ saʃɑ̃ ʃase sɛ ʃase sɑ̃ sɔ̃ ʃjɛ̃/"
+    },
+    {
+      "id": "fr-se-0024",
+      "type": "sentence",
+      "level": 5,
+      "text": "les chaussettes de l'archiduchesse sont-elles sèches archisèches",
+      "translit": "",
+      "tags": [
+        "y",
+        "ɔ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/le ʃosɛt də laʁʃidyʃɛs sɔ̃t ɛl sɛʃ aʁʃisɛʃ/"
+    },
+    {
+      "id": "fr-se-0025",
+      "type": "sentence",
+      "level": 5,
+      "text": "si six scies scient six cyprès six cents scies scient six cents cyprès",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/si si si si si sipʁɛ si sɑ̃ si si si sɑ̃ sipʁɛ/"
+    },
+    {
+      "id": "fr-ph-0026",
+      "type": "phrase",
+      "level": 4,
+      "text": "panier piano piano panier",
+      "translit": "",
+      "tags": [],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/panje pjano pjano panje/"
+    },
+    {
+      "id": "fr-se-0027",
+      "type": "sentence",
+      "level": 5,
+      "text": "ces six saucissons-secs-ci sont si secs qu'on ne sait si c'en sont",
+      "translit": "",
+      "tags": [
+        "ɑ̃",
+        "ɔ̃"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/se si sosisɔ̃ sɛk si sɔ̃ si sɛk kɔ̃ nə sɛ si sɑ̃ sɔ̃/"
+    },
+    {
+      "id": "fr-se-0028",
+      "type": "sentence",
+      "level": 5,
+      "text": "trois tortues trottaient sur trois toits très étroits",
+      "translit": "",
+      "tags": [
+        "y",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/tʁwa tɔʁty tʁɔtɛ syʁ tʁwa twa tʁɛz etʁwa/"
+    },
+    {
+      "id": "fr-se-0029",
+      "type": "sentence",
+      "level": 5,
+      "text": "la roue sur la rue roule régulièrement",
+      "translit": "",
+      "tags": [
+        "y",
+        "ɑ̃",
+        "ʁ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/la ʁu syʁ la ʁy ʁul ʁeɡyljɛʁmɑ̃/"
+    },
+    {
+      "id": "fr-se-0030",
+      "type": "sentence",
+      "level": 5,
+      "text": "cinq chiens chassent six chats sauvages",
+      "translit": "",
+      "tags": [
+        "ɛ̃"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/sɛ̃k ʃjɛ̃ ʃas si ʃa sovaʒ/"
+    }
+  ]
 }

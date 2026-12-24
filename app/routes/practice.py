@@ -98,7 +98,61 @@ def content(language):
     path = CONTENT_DIR / f"{language}.json"
     if language not in SUPPORTED or not path.exists():
         return jsonify({"error": "unknown language"}), 404
-    return jsonify(json.loads(path.read_text(encoding="utf-8")))
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if "items" in raw and "levels" not in raw:
+        levels = {"beginner": [], "intermediate": [], "advanced": []}
+        for it in raw["items"]:
+            lvl_num = int(it.get("level", 2))
+            tier = "beginner" if lvl_num <= 2 else ("intermediate" if lvl_num == 3 else "advanced")
+            entry = dict(it)
+            entry["level_num"] = lvl_num
+            entry["level"] = tier
+            entry["transliteration"] = entry.get("translit", "")
+            levels[tier].append(entry)
+        raw["levels"] = levels
+    return jsonify(raw)
+
+
+def _load_content_index() -> dict:
+    cache_path = CONTENT_DIR.parent / "processed" / "content_index.json"
+    if not cache_path.exists():
+        from scripts.build_content import build_index
+        return build_index()
+    return json.loads(cache_path.read_text(encoding="utf-8"))
+
+
+@bp.get("/api/curriculum")
+def curriculum():
+    lang = (request.args.get("language") or "english").strip().lower()
+    if lang not in SUPPORTED:
+        return jsonify({"error": "unknown language"}), 404
+    idx = _load_content_index()
+    items = (idx.get("languages", {}).get(lang) or {}).get("items", [])
+    levels = []
+    for lvl in (1, 2, 3, 4, 5):
+        lvl_items = [it for it in items if int(it.get("level", 0)) == lvl]
+        levels.append({
+            "level": lvl,
+            "count": len(lvl_items),
+            "reviewed_count": sum(1 for it in lvl_items if it.get("reviewed")),
+        })
+    return jsonify({"language": lang, "total": len(items), "levels": levels})
+
+
+@bp.get("/api/items")
+def list_items_route():
+    lang = (request.args.get("language") or "english").strip().lower()
+    if lang not in SUPPORTED:
+        return jsonify({"error": "unknown language"}), 404
+    level_raw = request.args.get("level", "").strip()
+    itype = request.args.get("type", "").strip().lower()
+    idx = _load_content_index()
+    items = (idx.get("languages", {}).get(lang) or {}).get("items", [])
+    if level_raw.isdigit():
+        items = [it for it in items if int(it.get("level", 0)) == int(level_raw)]
+    if itype:
+        items = [it for it in items if (it.get("type") or "").lower() == itype]
+    return jsonify({"language": lang, "count": len(items), "items": items})
 
 
 @bp.post("/api/transcribe")

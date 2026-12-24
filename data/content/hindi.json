@@ -1,42 +1,505 @@
 {
+  "schema_version": 2,
   "language": "hindi",
   "note": "Hindi list must be checked by a native speaker or teacher. Covers retroflex (ट, ठ, ड, ढ, ड़, ढ़), aspirated consonants (ख, घ, छ, झ, थ, ध, फ, भ) and anusvara/chandrabindu.",
-  "levels": {
-    "beginner": [
-      {"text": "पानी", "level": "beginner", "transliteration": "paani", "ipa": "/paːniː/", "reviewed": false},
-      {"text": "नमस्ते", "level": "beginner", "transliteration": "namaste", "ipa": "/nəməsteː/", "reviewed": false},
-      {"text": "फल", "level": "beginner", "transliteration": "phal", "ipa": "/pʰəl/", "reviewed": false},
-      {"text": "घर", "level": "beginner", "transliteration": "ghar", "ipa": "/ɡʰər/", "reviewed": false},
-      {"text": "खाना", "level": "beginner", "transliteration": "khaana", "ipa": "/kʰaːnaː/", "reviewed": false},
-      {"text": "थाली", "level": "beginner", "transliteration": "thaali", "ipa": "/tʰaːliː/", "reviewed": false},
-      {"text": "धूप", "level": "beginner", "transliteration": "dhoop", "ipa": "/dʰuːp/", "reviewed": false},
-      {"text": "सड़क", "level": "beginner", "transliteration": "sadak", "ipa": "/səɽək/", "reviewed": false},
-      {"text": "भारत", "level": "beginner", "transliteration": "bhaarat", "ipa": "/bʰaːɾət/", "reviewed": false},
-      {"text": "चाँद", "level": "beginner", "transliteration": "chaand", "ipa": "/cãːd/", "reviewed": false},
-      {"text": "झंडा", "level": "beginner", "transliteration": "jhanda", "ipa": "/ɟʰəɳɖaː/", "reviewed": false},
-      {"text": "ठंडा", "level": "beginner", "transliteration": "thanda", "ipa": "/ʈʰəɳɖaː/", "reviewed": false}
-    ],
-    "intermediate": [
-      {"text": "पेड़ पर चिड़िया बैठी है", "level": "intermediate", "transliteration": "ped par chidiya baithi hai", "ipa": "/peːɽ pəɾ cɪɽɪjaː bɛːʈʰiː hɛː/", "reviewed": false},
-      {"text": "ठंडा पानी पीजिए", "level": "intermediate", "transliteration": "thanda paani peejiye", "ipa": "/ʈʰəɳɖaː paːniː piːɟɪjeː/", "reviewed": false},
-      {"text": "अच्छा और पौष्टिक खाना खाइए", "level": "intermediate", "transliteration": "achha aur paushtik khaana khaiye", "ipa": "/əcːʰaː ɔːɾ pɔːʂʈɪk kʰaːnaː kʰaːɪjeː/", "reviewed": false},
-      {"text": "मुझे हिंदी बोलना पसंद है", "level": "intermediate", "transliteration": "mujhe hindi bolna pasand hai", "ipa": "/mʊɟʰeː hɪndiː boːlnaː pəsənd hɛː/", "reviewed": false},
-      {"text": "दिल्ली बहुत बड़ा और सुंदर शहर है", "level": "intermediate", "transliteration": "dilli bahut bada aur sundar shahar hai", "ipa": "/dɪlliː bəhʊt bəɽaː ɔːɾ sʊndəɾ ʃəhəɾ hɛː/", "reviewed": false},
-      {"text": "सुबह की धूप स्वास्थ्य के लिए अच्छी है", "level": "intermediate", "transliteration": "subah ki dhoop swasthya ke liye achhi hai", "ipa": "/sʊbəh kiː dʰuːp sʋaːstʰjə keː lɪjeː əcːʰiː hɛː/", "reviewed": false},
-      {"text": "वह अपनी नई किताब ध्यान से पढ़ रहा है", "level": "intermediate", "transliteration": "vah apni nayi kitaab dhyaan se padh raha hai", "ipa": "/ʋəh əpniː nəiː kɪtaːb dʰjaːn seː pəɽʰ ɾəhaː hɛː/", "reviewed": false},
-      {"text": "घोड़ा तेज़ दौड़ता है", "level": "intermediate", "transliteration": "ghoda tez daudta hai", "ipa": "/ɡʰoːɽaː teːz dɔːɽtaː hɛː/", "reviewed": false},
-      {"text": "छत पर चाँदनी चमक रही है", "level": "intermediate", "transliteration": "chhat par chaandni chamak rahi hai", "ipa": "/cʰət pəɾ cãːdniː cəmək ɾəhiː hɛː/", "reviewed": false},
-      {"text": "हवा में मीठी खुशबू आ रही है", "level": "intermediate", "transliteration": "hawa mein meethi khushboo aa rahi hai", "ipa": "/həʋaː mẽː miːʈʰiː kʰʊʃbuː aː ɾəhiː hɛː/", "reviewed": false}
-    ],
-    "advanced": [
-      {"text": "समझ समझ के समझ को समझो समझ समझना भी एक समझ है", "level": "advanced", "transliteration": "samajh samajh ke samajh ko samjho", "ipa": "/səməɟʰ səməɟʰ keː səməɟʰ koː səmɟʰoː/", "reviewed": false},
-      {"text": "खड़क सिंह के खड़कने से खड़कती हैं खिड़कियां", "level": "advanced", "transliteration": "khadak singh ke khadakne se khadakti hain khidkiyaan", "ipa": "/kʰəɽək sɪŋɡʰ keː kʰəɽəkneː seː kʰəɽəktiː hɛ̃ː kʰɪɽkɪjãː/", "reviewed": false},
-      {"text": "चंदू के चाचा ने चंदू की चाची को चाँदी के चम्मच से चटनी चटाई", "level": "advanced", "transliteration": "chandu ke chacha ne chandu ki chachi ko chaandi ke chammach se chatni chataai", "ipa": "/cənduː keː caːcaː neː cənduː kiː caːciː koː cãːdiː keː cəmməc seː cəʈniː cəʈaːiː/", "reviewed": false},
-      {"text": "पके पेड़ पर पका पपीता पका पेड़ या पका पपीता", "level": "advanced", "transliteration": "pake ped par paka papeeta", "ipa": "/pəkeː peːɽ pəɾ pəkaː pəpiːtaː/", "reviewed": false},
-      {"text": "चार कचरी कच्चे चाचा चार कचरी पक्के", "level": "advanced", "transliteration": "chaar kachari kachche chacha chaar kachari pakke", "ipa": "/caːɾ kəcəɾiː kəcːeː caːcaː caːɾ kəcəɾiː pəkːeː/", "reviewed": false},
-      {"text": "डमरू बजाकर ढोलक पर थाप दी गई", "level": "advanced", "transliteration": "damroo bajaakar dholak par thaap di gayi", "ipa": "/ɖəmɾuː bəɟaːkəɾ ɖʰoːlək pəɾ tʰaːp diː ɡəiː/", "reviewed": false},
-      {"text": "ऊँट के मुँह में ज़ीरा और आँखों में चमक", "level": "advanced", "transliteration": "oont ke munh mein zeera aur aankhon mein chamak", "ipa": "/ũːʈ keː mʊ̃h mẽː ziːɾaː ɔːɾ ãːkʰõː mẽː cəmək/", "reviewed": false},
-      {"text": "कच्चे धागे की गाँठ बहुत धीरे खुलती है", "level": "advanced", "transliteration": "kachche dhaage ki gaanth bahut dheere khulti hai", "ipa": "/kəcːeː dʰaːɡeː kiː ɡãːʈʰ bəhʊt dʰiːɾeː kʰʊltiː hɛː/", "reviewed": false}
-    ]
-  }
+  "items": [
+    {
+      "id": "hi-w-0001",
+      "type": "word",
+      "level": 1,
+      "text": "पानी",
+      "translit": "paani",
+      "tags": [],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/paːniː/"
+    },
+    {
+      "id": "hi-w-0002",
+      "type": "word",
+      "level": 1,
+      "text": "नमस्ते",
+      "translit": "namaste",
+      "tags": [],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/nəməsteː/"
+    },
+    {
+      "id": "hi-w-0003",
+      "type": "word",
+      "level": 1,
+      "text": "फल",
+      "translit": "phal",
+      "tags": [
+        "pʰ"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/pʰəl/"
+    },
+    {
+      "id": "hi-w-0004",
+      "type": "word",
+      "level": 1,
+      "text": "घर",
+      "translit": "ghar",
+      "tags": [
+        "ɡʰ"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ɡʰər/"
+    },
+    {
+      "id": "hi-w-0005",
+      "type": "word",
+      "level": 1,
+      "text": "खाना",
+      "translit": "khaana",
+      "tags": [
+        "kʰ"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/kʰaːnaː/"
+    },
+    {
+      "id": "hi-w-0006",
+      "type": "word",
+      "level": 1,
+      "text": "थाली",
+      "translit": "thaali",
+      "tags": [
+        "tʰ"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/tʰaːliː/"
+    },
+    {
+      "id": "hi-w-0007",
+      "type": "word",
+      "level": 1,
+      "text": "धूप",
+      "translit": "dhoop",
+      "tags": [
+        "dʰ"
+      ],
+      "difficulty": 1,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/dʰuːp/"
+    },
+    {
+      "id": "hi-w-0008",
+      "type": "word",
+      "level": 1,
+      "text": "सड़क",
+      "translit": "sadak",
+      "tags": [
+        "r."
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/səɽək/"
+    },
+    {
+      "id": "hi-w-0009",
+      "type": "word",
+      "level": 1,
+      "text": "भारत",
+      "translit": "bhaarat",
+      "tags": [
+        "bʰ"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/bʰaːɾət/"
+    },
+    {
+      "id": "hi-w-0010",
+      "type": "word",
+      "level": 1,
+      "text": "चाँद",
+      "translit": "chaand",
+      "tags": [
+        "ã"
+      ],
+      "difficulty": 2,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/cãːd/"
+    },
+    {
+      "id": "hi-w-0011",
+      "type": "word",
+      "level": 1,
+      "text": "झंडा",
+      "translit": "jhanda",
+      "tags": [
+        "ɖ",
+        "ɳ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ɟʰəɳɖaː/"
+    },
+    {
+      "id": "hi-w-0012",
+      "type": "word",
+      "level": 1,
+      "text": "ठंडा",
+      "translit": "thanda",
+      "tags": [
+        "ɖ",
+        "ɳ",
+        "ʈʰ"
+      ],
+      "difficulty": 3,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ʈʰəɳɖaː/"
+    },
+    {
+      "id": "hi-se-0013",
+      "type": "sentence",
+      "level": 5,
+      "text": "पेड़ पर चिड़िया बैठी है",
+      "translit": "ped par chidiya baithi hai",
+      "tags": [
+        "r.",
+        "ʈʰ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/peːɽ pəɾ cɪɽɪjaː bɛːʈʰiː hɛː/"
+    },
+    {
+      "id": "hi-ph-0014",
+      "type": "phrase",
+      "level": 3,
+      "text": "ठंडा पानी पीजिए",
+      "translit": "thanda paani peejiye",
+      "tags": [
+        "ɖ",
+        "ɳ",
+        "ʈʰ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ʈʰəɳɖaː paːniː piːɟɪjeː/"
+    },
+    {
+      "id": "hi-se-0015",
+      "type": "sentence",
+      "level": 5,
+      "text": "अच्छा और पौष्टिक खाना खाइए",
+      "translit": "achha aur paushtik khaana khaiye",
+      "tags": [
+        "kʰ",
+        "ʈ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/əcːʰaː ɔːɾ pɔːʂʈɪk kʰaːnaː kʰaːɪjeː/"
+    },
+    {
+      "id": "hi-se-0016",
+      "type": "sentence",
+      "level": 5,
+      "text": "मुझे हिंदी बोलना पसंद है",
+      "translit": "mujhe hindi bolna pasand hai",
+      "tags": [
+        "ĩ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/mʊɟʰeː hɪndiː boːlnaː pəsənd hɛː/"
+    },
+    {
+      "id": "hi-se-0017",
+      "type": "sentence",
+      "level": 5,
+      "text": "दिल्ली बहुत बड़ा और सुंदर शहर है",
+      "translit": "dilli bahut bada aur sundar shahar hai",
+      "tags": [
+        "r.",
+        "ũ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/dɪlliː bəhʊt bəɽaː ɔːɾ sʊndəɾ ʃəhəɾ hɛː/"
+    },
+    {
+      "id": "hi-se-0018",
+      "type": "sentence",
+      "level": 5,
+      "text": "सुबह की धूप स्वास्थ्य के लिए अच्छी है",
+      "translit": "subah ki dhoop swasthya ke liye achhi hai",
+      "tags": [
+        "dʰ",
+        "tʰ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/sʊbəh kiː dʰuːp sʋaːstʰjə keː lɪjeː əcːʰiː hɛː/"
+    },
+    {
+      "id": "hi-se-0019",
+      "type": "sentence",
+      "level": 5,
+      "text": "वह अपनी नई किताब ध्यान से पढ़ रहा है",
+      "translit": "vah apni nayi kitaab dhyaan se padh raha hai",
+      "tags": [
+        "dʰ",
+        "r."
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ʋəh əpniː nəiː kɪtaːb dʰjaːn seː pəɽʰ ɾəhaː hɛː/"
+    },
+    {
+      "id": "hi-ph-0020",
+      "type": "phrase",
+      "level": 3,
+      "text": "घोड़ा तेज़ दौड़ता है",
+      "translit": "ghoda tez daudta hai",
+      "tags": [
+        "r.",
+        "ɡʰ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ɡʰoːɽaː teːz dɔːɽtaː hɛː/"
+    },
+    {
+      "id": "hi-se-0021",
+      "type": "sentence",
+      "level": 5,
+      "text": "छत पर चाँदनी चमक रही है",
+      "translit": "chhat par chaandni chamak rahi hai",
+      "tags": [
+        "ã"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/cʰət pəɾ cãːdniː cəmək ɾəhiː hɛː/"
+    },
+    {
+      "id": "hi-se-0022",
+      "type": "sentence",
+      "level": 5,
+      "text": "हवा में मीठी खुशबू आ रही है",
+      "translit": "hawa mein meethi khushboo aa rahi hai",
+      "tags": [
+        "kʰ",
+        "ʈʰ"
+      ],
+      "difficulty": 4,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/həʋaː mẽː miːʈʰiː kʰʊʃbuː aː ɾəhiː hɛː/"
+    },
+    {
+      "id": "hi-se-0023",
+      "type": "sentence",
+      "level": 5,
+      "text": "समझ समझ के समझ को समझो समझ समझना भी एक समझ है",
+      "translit": "samajh samajh ke samajh ko samjho",
+      "tags": [
+        "bʰ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/səməɟʰ səməɟʰ keː səməɟʰ koː səmɟʰoː/"
+    },
+    {
+      "id": "hi-se-0024",
+      "type": "sentence",
+      "level": 5,
+      "text": "खड़क सिंह के खड़कने से खड़कती हैं खिड़कियां",
+      "translit": "khadak singh ke khadakne se khadakti hain khidkiyaan",
+      "tags": [
+        "ã",
+        "ĩ",
+        "kʰ",
+        "r."
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/kʰəɽək sɪŋɡʰ keː kʰəɽəkneː seː kʰəɽəktiː hɛ̃ː kʰɪɽkɪjãː/"
+    },
+    {
+      "id": "hi-se-0025",
+      "type": "sentence",
+      "level": 5,
+      "text": "चंदू के चाचा ने चंदू की चाची को चाँदी के चम्मच से चटनी चटाई",
+      "translit": "chandu ke chacha ne chandu ki chachi ko chaandi ke chammach se chatni chataai",
+      "tags": [
+        "ã",
+        "ʈ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/cənduː keː caːcaː neː cənduː kiː caːciː koː cãːdiː keː cəmməc seː cəʈniː cəʈaːiː/"
+    },
+    {
+      "id": "hi-se-0026",
+      "type": "sentence",
+      "level": 5,
+      "text": "पके पेड़ पर पका पपीता पका पेड़ या पका पपीता",
+      "translit": "pake ped par paka papeeta",
+      "tags": [
+        "r."
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/pəkeː peːɽ pəɾ pəkaː pəpiːtaː/"
+    },
+    {
+      "id": "hi-se-0027",
+      "type": "sentence",
+      "level": 5,
+      "text": "चार कचरी कच्चे चाचा चार कचरी पक्के",
+      "translit": "chaar kachari kachche chacha chaar kachari pakke",
+      "tags": [],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/caːɾ kəcəɾiː kəcːeː caːcaː caːɾ kəcəɾiː pəkːeː/"
+    },
+    {
+      "id": "hi-se-0028",
+      "type": "sentence",
+      "level": 5,
+      "text": "डमरू बजाकर ढोलक पर थाप दी गई",
+      "translit": "damroo bajaakar dholak par thaap di gayi",
+      "tags": [
+        "tʰ",
+        "ɖ",
+        "ɖʰ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ɖəmɾuː bəɟaːkəɾ ɖʰoːlək pəɾ tʰaːp diː ɡəiː/"
+    },
+    {
+      "id": "hi-se-0029",
+      "type": "sentence",
+      "level": 5,
+      "text": "ऊँट के मुँह में ज़ीरा और आँखों में चमक",
+      "translit": "oont ke munh mein zeera aur aankhon mein chamak",
+      "tags": [
+        "kʰ",
+        "õ",
+        "ũ",
+        "ʈ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/ũːʈ keː mʊ̃h mẽː ziːɾaː ɔːɾ ãːkʰõː mẽː cəmək/"
+    },
+    {
+      "id": "hi-se-0030",
+      "type": "sentence",
+      "level": 5,
+      "text": "कच्चे धागे की गाँठ बहुत धीरे खुलती है",
+      "translit": "kachche dhaage ki gaanth bahut dheere khulti hai",
+      "tags": [
+        "ã",
+        "dʰ",
+        "kʰ",
+        "ʈʰ"
+      ],
+      "difficulty": 5,
+      "source": "TO VERIFY",
+      "reviewed": false,
+      "reviewer": "",
+      "reviewed_on": "",
+      "notes": "/kəcːeː dʰaːɡeː kiː ɡãːʈʰ bəhʊt dʰiːɾeː kʰʊltiː hɛː/"
+    }
+  ]
 }

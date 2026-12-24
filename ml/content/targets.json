@@ -1,0 +1,10 @@
+{
+  "note": "Minimum target item counts per language and level (1-5). Shortfalls are reported as warnings.",
+  "minimums": {
+    "1": 5,
+    "2": 8,
+    "3": 8,
+    "4": 5,
+    "5": 4
+  }
+}

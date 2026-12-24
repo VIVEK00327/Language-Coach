@@ -1,0 +1,18 @@
+{
+  "english": {
+    "note": "TO VERIFY with a teacher",
+    "sounds": ["θ", "ð", "r", "ɹ", "v", "w", "ʃ", "ʒ", "tʃ", "dʒ", "ŋ"]
+  },
+  "hindi": {
+    "note": "TO VERIFY with a teacher",
+    "sounds": ["kʰ", "ɡʰ", "tʃʰ", "dʒʰ", "ʈ", "ʈʰ", "ɖ", "ɖʰ", "ɳ", "tʰ", "dʰ", "pʰ", "bʰ", "ã", "ĩ", "ũ", "ẽ", "õ", "r."]
+  },
+  "french": {
+    "note": "TO VERIFY with a teacher",
+    "sounds": ["ɑ̃", "ɔ̃", "ɛ̃", "œ̃", "ʁ", "y", "ø", "œ"]
+  },
+  "sanskrit": {
+    "note": "TO VERIFY with a teacher",
+    "sounds": ["aː", "iː", "uː", "h", "ʈ", "ʈʰ", "ɖ", "ɖʰ", "ɳ", "ʃ", "ʂ", "kʰ", "ɡʰ", "tʰ", "dʰ", "pʰ", "bʰ"]
+  }
+}

@@ -42,3 +42,6 @@ hf_cache/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Prebuilt content cache
+data/processed/

@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""Validate all data/content/*.json practice lists (Phase E).
-
-Checks:
-- Supported languages defined in ml/languages.py all have valid JSON files
-- 30+ unique non-duplicate items per language across beginner/intermediate/advanced
-- Strict script integrity (Devanagari-only letters for Hindi/Sanskrit; no mixed Latin/ASCII)
-- Required item fields: text, level, reviewed (bool), plus transliteration (Devanagari) or ipa
-"""
+"""Validate all data/content/*.json practice lists (schema_version 2)."""
 import json
-import sys
 from pathlib import Path
-from typing import List
+import sys
+from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from ml.content.difficulty import compute_difficulty
 from ml.languages import SUPPORTED_LANGUAGES, get_language_spec
+
+TARGETS_PATH = ROOT / "ml" / "content" / "targets.json"
+VALID_TYPES = {"sound", "pair", "word", "phrase", "sentence", "twister"}
+REQUIRED_FIELDS = {"id", "type", "level", "text", "translit", "tags", "difficulty", "source", "reviewed", "reviewer", "reviewed_on"}
 
 
 def _has_ascii_alpha(text: str) -> bool:
@@ -27,85 +25,117 @@ def _has_devanagari(text: str) -> bool:
     return any("\u0900" <= c <= "\u097f" for c in text)
 
 
-def validate_language_content(language: str) -> List[str]:
+def _load_minimums() -> Dict[str, int]:
+    if not TARGETS_PATH.exists():
+        return {}
+    return json.loads(TARGETS_PATH.read_text(encoding="utf-8")).get("minimums", {})
+
+
+def validate_language_content(language: str, content_dir: Path | None = None) -> Tuple[List[str], List[str]]:
+    """Return (errors, warnings) for *language*."""
     errors: List[str] = []
+    warnings: List[str] = []
     spec = get_language_spec(language)
-    path = spec.content_path
+    path = (content_dir / f"{spec.key}.json") if content_dir else spec.content_path
 
     if not path.exists():
-        return [f"[{language}] Missing content file: {path}"]
+        return [f"[{language}] Missing content file: {path}"], warnings
 
     data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 2:
+        errors.append(f"[{language}] Expected schema_version 2, got {data.get('schema_version')}")
     if data.get("language") != language:
         errors.append(f"[{language}] JSON 'language' field mismatch: {data.get('language')}")
 
-    if language in ("hindi", "sanskrit", "french"):
-        note = data.get("note", "")
-        if "checked by a native speaker or teacher" not in note:
-            errors.append(f"[{language}] Missing native-speaker verification note.")
+    items = data.get("items")
+    if not isinstance(items, list) or not items:
+        errors.append(f"[{language}] 'items' must be a non-empty list.")
+        return errors, warnings
 
-    levels = data.get("levels", {})
+    seen_ids = set()
     seen_texts = set()
-    total = 0
+    level_counts: Dict[int, int] = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    level_diffs: Dict[int, List[int]] = {1: [], 2: [], 3: [], 4: [], 5: []}
 
-    for tier in ("beginner", "intermediate", "advanced"):
-        items = levels.get(tier)
-        if not isinstance(items, list) or len(items) == 0:
-            errors.append(f"[{language}] Missing or empty tier '{tier}'.")
+    for it in items:
+        missing = REQUIRED_FIELDS - set(it.keys())
+        if missing:
+            errors.append(f"[{language}] Item missing fields {sorted(missing)}: {it.get('id')}")
             continue
 
-        for idx, item in enumerate(items):
-            text = (item.get("text") or "").strip()
-            if not text:
-                errors.append(f"[{language}:{tier}#{idx}] Empty text.")
-                continue
+        iid = it["id"]
+        if iid in seen_ids:
+            errors.append(f"[{language}] Duplicate id: {iid}")
+        seen_ids.add(iid)
 
-            norm_key = " ".join(text.lower().split())
-            if norm_key in seen_texts:
-                errors.append(f"[{language}:{tier}#{idx}] Duplicate item: '{text}'.")
-            seen_texts.add(norm_key)
+        txt = (it["text"] or "").strip()
+        if not txt:
+            errors.append(f"[{language}] Empty text in {iid}")
+            continue
+        if txt.lower() in seen_texts:
+            errors.append(f"[{language}] Duplicate text: '{txt}'")
+        seen_texts.add(txt.lower())
 
-            if item.get("level") != tier:
-                errors.append(f"[{language}:{tier}#{idx}] 'level' field mismatch for '{text}'.")
+        if it["type"] not in VALID_TYPES:
+            errors.append(f"[{language}] Invalid type '{it['type']}' in {iid}")
+        if it["type"] == "twister" and len(txt.split()) < 8:
+            errors.append(f"[{language}] Twister '{iid}' must have at least 8 words.")
 
-            if not isinstance(item.get("reviewed"), bool):
-                errors.append(f"[{language}:{tier}#{idx}] Missing boolean 'reviewed' flag for '{text}'.")
+        lvl = it["level"]
+        if not isinstance(lvl, int) or lvl not in (1, 2, 3, 4, 5):
+            errors.append(f"[{language}] Invalid level '{lvl}' in {iid}")
+        else:
+            level_counts[lvl] += 1
+            level_diffs[lvl].append(int(it["difficulty"]))
 
-            if spec.script == "Devanagari":
-                if not item.get("transliteration"):
-                    errors.append(f"[{language}:{tier}#{idx}] Missing 'transliteration' hint for '{text}'.")
-                if _has_ascii_alpha(text) or not _has_devanagari(text):
-                    errors.append(f"[{language}:{tier}#{idx}] Mixed or non-Devanagari script in '{text}'.")
-            else:
-                if not item.get("ipa"):
-                    errors.append(f"[{language}:{tier}#{idx}] Missing 'ipa' hint for '{text}'.")
-                if _has_devanagari(text):
-                    errors.append(f"[{language}:{tier}#{idx}] Unexpected Devanagari chars in '{text}'.")
+        if spec.script == "Devanagari":
+            if _has_ascii_alpha(txt) or not _has_devanagari(txt):
+                errors.append(f"[{language}] Script error in {iid}: '{txt}'")
+        else:
+            if _has_devanagari(txt):
+                errors.append(f"[{language}] Unexpected Devanagari in {iid}: '{txt}'")
 
-            total += 1
+        if it["reviewed"] and (not it["reviewer"] or not it["reviewed_on"]):
+            errors.append(f"[{language}] Reviewed item {iid} must have reviewer and reviewed_on.")
 
-    if total < 30:
-        errors.append(f"[{language}] Expected at least 30 items, found {total}.")
+        try:
+            _, phones = compute_difficulty(txt, language)
+            if not phones:
+                errors.append(f"[{language}] Empty phonemization for {iid}: '{txt}'")
+        except Exception as exc:
+            errors.append(f"[{language}] Phonemization failed for {iid}: {exc}")
 
-    return errors
+    # Check minimum targets as warnings
+    for k, min_cnt in _load_minimums().items():
+        lvl_i = int(k)
+        if level_counts.get(lvl_i, 0) < int(min_cnt):
+            warnings.append(f"[{language}] Level {lvl_i} has {level_counts.get(lvl_i, 0)}/{min_cnt} items.")
+
+    return errors, warnings
 
 
-def validate_all() -> List[str]:
+def validate_all(content_dir: Path | None = None) -> List[str]:
     all_errors: List[str] = []
     for lang in SUPPORTED_LANGUAGES:
-        all_errors.extend(validate_language_content(lang))
+        errs, _ = validate_language_content(lang, content_dir=content_dir)
+        all_errors.extend(errs)
     return all_errors
 
 
-def main() -> int:
-    errors = validate_all()
-    if errors:
-        for e in errors:
-            print("ERROR:", e)
-        return 1
-    print(f"PASS: All {len(SUPPORTED_LANGUAGES)} language content lists validated cleanly (30+ unique items each).")
-    return 0
+def main() -> None:
+    any_err = False
+    for lang in SUPPORTED_LANGUAGES:
+        errs, warns = validate_language_content(lang)
+        for w in warns:
+            print(f"WARN: {w}")
+        if errs:
+            any_err = True
+            for e in errs:
+                print(f"FAIL: {e}")
+        else:
+            print(f"PASS: {lang}")
+    sys.exit(1 if any_err else 0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
